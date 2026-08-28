@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FAFAF8">
+  <title>GRT · Wholesale Order Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#FAFAF8; --alt:#EFECEB; --surface:#FFF; --text:#2D2D2D;
+      --muted:#77766F; --green:#7FBC18; --green-dark:#557D12;
+      --border:rgba(45,45,45,.13); --shadow:0 20px 50px rgba(45,45,45,.09);
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;overflow-x:hidden;color:var(--text);background:var(--bg);font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+    button,input{font:inherit} button{color:inherit} :focus-visible{outline:3px solid rgba(127,188,24,.42);outline-offset:2px}
+    .shell{width:min(1280px,calc(100% - 42px));margin:auto}
+    .screen-only{display:block}.print-only{display:none}
+
+    .top{padding:36px 0 28px;border-bottom:4px solid var(--text)}
+    .top-grid{display:grid;grid-template-columns:1fr auto;align-items:end;gap:30px}
+    .brandline{margin:0 0 14px;color:var(--green-dark);font-size:12px;font-weight:600;letter-spacing:.15em;text-transform:uppercase}
+    h1{margin:0;font-size:clamp(3rem,7vw,6.4rem);font-weight:500;letter-spacing:-.07em;line-height:.88}
+    .currency{min-width:190px;padding:19px 22px;border-radius:18px 18px 0 0;background:var(--green);text-align:right}
+    .currency span{display:block;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+    .currency strong{display:block;font-size:32px;letter-spacing:-.04em}
+    .terms{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 22px;padding:13px 0;color:var(--muted);font-size:11px}
+    .terms strong{color:var(--text)}
+
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin:30px 0 13px}
+    .section-head h2{margin:0;font-size:25px;letter-spacing:-.04em}
+    .section-head p{max-width:560px;margin:0;color:var(--muted);font-size:12px;text-align:right}
+    .preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .preset{display:flex;flex-direction:column;min-height:195px;padding:20px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
+    .preset-number{color:var(--green-dark);font-size:10px;font-weight:600;letter-spacing:.12em}
+    .preset h3{margin:25px 0 5px;font-size:24px;letter-spacing:-.04em}
+    .preset p{margin:0;color:var(--muted);font-size:12px}
+    .preset-bottom{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-top:auto}
+    .preset-total span{display:block;color:var(--muted);font-size:9px;text-transform:uppercase}
+    .preset-total strong{font-size:22px;letter-spacing:-.04em}
+    .add-preset{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--text);color:#fff;cursor:pointer}
+    .preset-contents{margin:14px 0 16px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+    .preset-contents summary,.kit-details summary{padding:10px 0;color:var(--green-dark);font-size:10px;font-weight:600;cursor:pointer}
+    .preset-list{max-height:260px;overflow:auto;padding:0 4px 8px}
+    .preset-item{display:grid;grid-template-columns:30px minmax(0,1fr);gap:7px;padding:6px 0;border-top:1px solid rgba(45,45,45,.07);font-size:9px;line-height:1.3}
+    .preset-item b{color:var(--green-dark);font-variant-numeric:tabular-nums}
+
+    .tier-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+    .tier{position:relative;min-height:112px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+    .tier::after{position:absolute;right:-25px;bottom:-32px;width:76px;height:76px;border:14px solid rgba(127,188,24,.1);border-radius:50%;content:""}
+    .tier.active{border-color:var(--green-dark);background:#F2F7E8}
+    .tier span{display:block;color:var(--muted);font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+    .tier strong{display:block;margin-top:9px;font-size:27px;letter-spacing:-.05em}
+    .tier b{position:relative;z-index:1;display:block;margin-top:12px;color:var(--green-dark);font-size:10px}
+
+    .workspace{display:grid;grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:18px;margin-top:30px}
+    .catalog{min-width:0}
+    .toolbar{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr auto;gap:10px;padding:10px 0;background:rgba(250,250,248,.94);backdrop-filter:blur(14px)}
+    .search{width:100%;min-height:44px;padding:0 15px;border:1px solid var(--border);border-radius:10px;background:#fff}
+    .brand-tabs{display:flex;gap:6px}
+    .brand-tab{min-height:44px;padding:0 13px;border:1px solid var(--border);border-radius:10px;background:#fff;cursor:pointer;white-space:nowrap}
+    .brand-tab.active{border-color:var(--text);background:var(--text);color:#fff}
+    .category-map{display:flex;gap:7px;overflow:auto;padding:5px 0 14px;scrollbar-width:none}
+    .category-map::-webkit-scrollbar{display:none}
+    .category-chip{flex:0 0 auto;padding:9px 12px;border:1px solid var(--border);border-radius:999px;background:#fff;font-size:10px;cursor:pointer}
+    .category-chip.active{border-color:var(--green-dark);color:var(--green-dark);font-weight:600}
+    .category-section{margin:0 0 18px}
+    .category-title{display:flex;justify-content:space-between;gap:20px;padding:18px 12px 10px;border-bottom:2px solid var(--green)}
+    .category-title h3{margin:0;font-size:20px;letter-spacing:-.03em}
+    .category-title span{color:var(--muted);font-size:10px;text-transform:uppercase}
+    .product-row{display:grid;grid-template-columns:minmax(0,1fr) 94px 92px 112px 104px;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--border);background:#fff}
+    .product-row:nth-child(odd){background:rgba(239,236,235,.28)}
+    .product-name{font-size:12px;font-weight:500;line-height:1.3}
+    .product-name small{display:block;margin-top:2px;color:var(--muted);font-size:9px;font-weight:400}
+    .kit-details{margin-top:3px;font-weight:400}
+    .kit-details summary{padding:4px 0}
+    .kit-details ul{display:grid;gap:3px;margin:3px 0 7px;padding-left:16px;color:var(--muted);font-size:9px}
+    .rrp,.unit,.line{text-align:right;font-variant-numeric:tabular-nums}
+    .rrp span,.unit span,.line span{display:block;color:var(--muted);font-size:8px;text-transform:uppercase}
+    .rrp b,.unit b,.line b{font-size:12px}
+    .unit b{color:var(--green-dark)}
+    .qty{display:grid;grid-template-columns:29px 1fr 29px;align-items:center;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:#fff}
+    .qty button{height:34px;border:0;background:var(--alt);cursor:pointer}
+    .qty input{width:100%;height:34px;border:0;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+    .empty{padding:50px;border:1px dashed var(--border);border-radius:16px;color:var(--muted);text-align:center}
+
+    .summary{position:sticky;top:12px;padding:20px;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
+    .summary h2{margin:0;font-size:25px;letter-spacing:-.04em}
+    .summary-meta{margin:4px 0 18px;color:var(--muted);font-size:10px}
+    .summary-line{display:flex;justify-content:space-between;gap:18px;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px}
+    .summary-line span{color:var(--muted)}
+    .summary-line strong{font-variant-numeric:tabular-nums}
+    .summary-total{display:flex;align-items:end;justify-content:space-between;gap:18px;padding:18px 0}
+    .summary-total span{color:var(--muted);font-size:11px}
+    .summary-total strong{font-size:31px;letter-spacing:-.05em}
+    .progress{height:7px;overflow:hidden;border-radius:999px;background:var(--alt)}
+    .progress i{display:block;width:0;height:100%;border-radius:inherit;background:var(--green);transition:width .2s}
+    .next-tier{min-height:34px;margin:8px 0 16px;color:var(--muted);font-size:10px;line-height:1.4}
+    .summary-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .primary,.secondary{min-height:43px;border-radius:10px;cursor:pointer}
+    .primary{border:0;background:var(--green);font-weight:600}
+    .secondary{border:1px solid var(--border);background:#fff}
+    .notice{margin-top:14px;color:var(--muted);font-size:9px;line-height:1.45}
+    .toast{position:fixed;left:50%;bottom:24px;z-index:50;padding:11px 16px;border-radius:999px;background:var(--text);color:#fff;opacity:0;transform:translate(-50%,15px);transition:.2s;pointer-events:none}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+
+    @media(max-width:980px){
+      .preset-grid{grid-template-columns:1fr}.tier-grid{grid-template-columns:repeat(3,1fr)}
+      .workspace{grid-template-columns:1fr}.summary{position:sticky;bottom:0;top:auto;z-index:30;border-radius:16px 16px 0 0}
+      .summary h2,.summary-meta,.summary-line,.progress,.next-tier,.notice{display:none}
+      .summary-total{padding:5px 0 12px}.summary-actions{grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:680px){
+      .shell{width:min(100% - 24px,620px)}.top-grid{grid-template-columns:1fr}.currency{width:100%;text-align:left;border-radius:12px}
+      .top-grid>*{min-width:0}.top h1{font-size:3.35rem}.top h1 span{display:block}
+      .terms{display:grid}.section-head{display:block}.section-head p{margin-top:5px;text-align:left}
+      .preset-bottom{display:grid;grid-template-columns:1fr}.add-preset{width:100%;margin-top:14px}
+      .tier-grid{grid-template-columns:1fr 1fr}.toolbar{grid-template-columns:1fr}.brand-tabs{overflow:auto}
+      .product-row{grid-template-columns:minmax(0,1fr) 76px 88px;gap:8px;padding:11px 7px}
+      .rrp{display:none}.line{grid-column:2;text-align:left}.qty{grid-column:3;grid-row:1 / span 2}
+      .product-name{font-size:11px}.category-title{padding-left:7px}
+    }
+
+    @media print{
+      @page{size:A4 landscape;margin:8mm}
+      body{background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      .screen-only{display:none!important}.print-only{display:block!important}
+      .print-header{display:flex;align-items:end;justify-content:space-between;padding-bottom:3mm;border-bottom:1mm solid var(--text)}
+      .print-header h1{font-size:26pt}.print-header p{margin:0;color:var(--muted);font-size:7pt;text-align:right}
+      .print-tiers{display:grid;grid-template-columns:repeat(6,1fr);gap:1.5mm;margin:3mm 0}
+      .print-tier{padding:2mm;border:1px solid var(--border);background:var(--alt);font-size:6pt}
+      .print-tier strong{display:block;font-size:10pt;color:var(--green-dark)}
+      .matrix{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+      .matrix thead{display:table-header-group}
+      .matrix th,.matrix td{padding:1.15mm 1.4mm;border-bottom:.25mm solid var(--border);font-size:5.8pt;text-align:right}
+      .matrix thead th{border-bottom:.6mm solid var(--text);background:var(--alt);font-size:5.4pt;text-transform:uppercase}
+      .matrix th:first-child,.matrix td:first-child{text-align:left}
+      .matrix .print-product{width:38%;font-weight:500}
+      .matrix .print-contents td{padding:1.2mm 3mm 2mm;background:#F4F7ED;color:#4E5940;font-size:5.2pt;text-align:left}
+      .print-brand th{padding-top:3mm;background:var(--text);color:#fff;font-size:8pt!important;text-align:left!important}
+      .print-category th{padding-top:2.2mm;border-bottom:.5mm solid var(--green);color:var(--green-dark);font-size:7pt!important;text-align:left!important}
+      .matrix tr{break-inside:avoid}
+    }
+  </style>
+</head>
+<body>
+  <main class="screen-only">
+    <header class="top">
+      <div class="shell">
+        <div class="top-grid">
+          <div><p class="brandline">Golden Ratio Trading LLC · Dubai</p><h1><span>Wholesale</span> <span>Order Form</span></h1></div>
+          <div class="currency"><span>Currency · terms</span><strong>USD · EXW</strong></div>
+        </div>
+        <div class="terms"><span><strong>165 products</strong> · BrowXenna® · Lena Levi® · Levian</span><span>One discount applies to the full invoice · source snapshot 01.07.2026</span></div>
+      </div>
+    </header>
+
+    <div class="shell">
+      <section>
+        <div class="section-head"><h2>Recommended opening baskets</h2><p>Start with a proven mix, then adjust quantities in the order form.</p></div>
+        <div class="preset-grid" id="presets"></div>
+      </section>
+      <section>
+        <div class="section-head"><h2>One invoice · one tier</h2><p>The price updates automatically for every item when the order reaches a new invoice-value tier.</p></div>
+        <div class="tier-grid" id="tiers"></div>
+      </section>
+
+      <div class="workspace">
+        <section class="catalog">
+          <div class="toolbar">
+            <input class="search" id="search" type="search" placeholder="Search product, shade or SKU…" autocomplete="off">
+            <div class="brand-tabs" id="brandTabs"></div>
+          </div>
+          <div class="category-map" id="categoryMap"></div>
+          <div id="products"></div>
+        </section>
+
+        <aside class="summary">
+          <h2>Your order</h2><p class="summary-meta" id="itemCount">No products selected</p>
+          <div class="summary-line"><span>RRP value</span><strong id="rrpTotal">$0.00</strong></div>
+          <div class="summary-line"><span>Invoice discount</span><strong id="discount">0%</strong></div>
+          <div class="summary-total"><span>Order total</span><strong id="orderTotal">$0.00</strong></div>
+          <div class="progress"><i id="progress"></i></div>
+          <p class="next-tier" id="nextTier">Add products to build an order.</p>
+          <div class="summary-actions"><button class="primary" id="copyOrder" type="button">Copy order</button><button class="secondary" id="clearOrder" type="button">Clear</button></div>
+          <p class="notice">Prices are ex-works Dubai. Final availability, freight and invoice are confirmed by Golden Ratio Trading LLC.</p>
+        </aside>
+      </div>
+    </div>
+    <div class="toast" id="toast">Order copied</div>
+  </main>
+
+  <main class="print-only">
+    <header class="print-header">
+      <div><p class="brandline">Golden Ratio Trading LLC · Dubai</p><h1>Wholesale Price List</h1></div>
+      <p>USD · EXW Dubai<br>Order Form source · 01.07.2026<br>One discount on the full invoice</p>
+    </header>
+    <div class="print-tiers">
+      <div class="print-tier"><strong>10%</strong>PV $700–999</div>
+      <div class="print-tier"><strong>20%</strong>PV $1,000–2,499</div>
+      <div class="print-tier"><strong>30%</strong>PV $2,500–3,999</div>
+      <div class="print-tier"><strong>40%</strong>PV $4,000–5,999</div>
+      <div class="print-tier"><strong>45%</strong>PV $6,000–7,999</div>
+      <div class="print-tier"><strong>50%</strong>PV $8,000+</div>
+    </div>
+    <table class="matrix">
+      <thead><tr><th>Product</th><th>SKU</th><th>RRP</th><th>10%</th><th>20%</th><th>30%</th><th>40%</th><th>45%</th><th>50%</th></tr></thead>
+      <tbody><tr class="print-brand"><th colspan="9">BrowXenna®</th></tr><tr class="print-category"><th colspan="9">Starter kits</th></tr><tr>
+                  <td class="print-product">BrowXenna® Shape and color Starter Kit</td>
+                  <td>504001en</td>
+                  <td>80.00</td>
+                  <td>72.00</td><td>64.00</td><td>56.00</td><td>48.00</td><td>44.00</td><td>40.00</td>
+                </tr><tr class="print-contents"><td colspan="9"><b>Set contents:</b> Brow Henna mini-sachets 1 g · #101, #102, #106, #107, #202, #203, #205 · Oxygen J₂ mini tints 5 ml · Black, Graphite, Brown, Warm Walnut · Oxygen J₂ Clear Shade Diluter · Oxygen J₂ Developer 2.7% · Mineral Solution for henna mixing · 30 ml · Two-Phase Tonic · 30 ml · Deep Cleansing Shampoo-Foam · 30 ml · Eyebrow ruler · Threading thread · Contour white paste · Bevel-pointed tweezers · Brow Brush #2 · Glass mixing cup · Wrap Brow Pencil · Single-sided cosmetic blade</td></tr><tr class="print-category"><th colspan="9">Brow henna</th></tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna Set Blonde</td>
+                  <td>501200en</td>
+                  <td>90.00</td>
+                  <td>81.00</td><td>72.00</td><td>63.00</td><td>54.00</td><td>49.50</td><td>45.00</td>
+                </tr><tr class="print-contents"><td colspan="9"><b>Set contents:</b> Brow Henna #201 Pearl Blonde · Brow Henna #202 Light Blonde · Brow Henna #203 Light Chestnut</td></tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna Set Brunette</td>
+                  <td>501100en</td>
+                  <td>90.00</td>
+                  <td>81.00</td><td>72.00</td><td>63.00</td><td>54.00</td><td>49.50</td><td>45.00</td>
+                </tr><tr class="print-contents"><td colspan="9"><b>Set contents:</b> Brow Henna #101 Neutral Brown · Brow Henna #102 Cold Coffee · Brow Henna #103 Rich Taupe</td></tr><tr>
+                  <td class="print-product">BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #101 Neutral Brown</td>
+                  <td>501101grt</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #102 Cold Coffee</td>
+                  <td>501102grt</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #103 Rich Taupe</td>
+                  <td>501103grt</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #104 Dark chocolate</td>
+                  <td>501104grt</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #105 Frosty chestnut</td>
+                  <td>501105grt</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #106 Dust brown</td>
+                  <td>501106grt</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #107 Dark earth</td>
+                  <td>501107grt</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #108 Wood wine</td>
+                  <td>501108grt</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #201 Pearl blonde</td>
+                  <td>501201grt</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #202 Light blonde</td>
+                  <td>501202grt</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #203 Light chestnut</td>
+                  <td>501203grt</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #204 Golden blonde</td>
+                  <td>501204grt</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #205 Dark blonde</td>
+                  <td>501205grt</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #110 Graphite concentrate</td>
+                  <td>501110grt</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #210 Amber concentrate</td>
+                  <td>501210grt</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #101 Neutral brown, sachet refill, 6 g</td>
+                  <td>500101en</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #102 Cold coffee, sachet refill, 6 g</td>
+                  <td>500102en</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #103 Rich taupe, sachet refill, 6 g</td>
+                  <td>500103en</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #104 Dark chocolate, sachet refill, 6 g</td>
+                  <td>500104en</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #105 Frosty chestnut, sachet refill, 6 g</td>
+                  <td>500105en</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #106 Dust brown, sachet refill, 6 g</td>
+                  <td>500106en</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #107 Dark earth, sachet refill, 6 g</td>
+                  <td>500107en</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #108 Wood wine, sachet refill, 6 g</td>
+                  <td>500108en</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna blonde #201 Pearl blonde, sachet refill, 6 g</td>
+                  <td>500201en</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna blonde #202 Light blonde, sachet refill, 6 g</td>
+                  <td>500202en</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna blonde #203 Light chestnut, sachet refill, 6 g</td>
+                  <td>500203en</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna blonde #204 Golden blonde, sachet refill, 6 g</td>
+                  <td>500204en</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna blonde #205 Dark blonde, sachet refill, 6 g</td>
+                  <td>500205en</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna #110 Graphite concentrate, sachet refill, 6 g</td>
+                  <td>500110en</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna #210 Amber concentrate, sachet refill, 6 g</td>
+                  <td>500210en</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #101 Neutral brown, sachet midi, 3 g</td>
+                  <td>506101grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #102 Cold coffee, sachet midi, 3 g</td>
+                  <td>506102grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #103 Rich taupe, sachet midi, 3 g</td>
+                  <td>506103grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #104 Dark chocolate, sachet midi, 3 g</td>
+                  <td>506104grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #105 Frosty chestnut, sachet midi, 3 g</td>
+                  <td>506105grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #106 Dust brown, sachet midi, 3 g</td>
+                  <td>506106grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #107 Dark earth, sachet midi, 3 g</td>
+                  <td>506107grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna brunette #108 Wood wine, sachet midi, 3 g</td>
+                  <td>506108grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna #110 Graphite concentrate, sachet midi, 3 g</td>
+                  <td>506110grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna blonde #201 Pearl blonde, sachet midi, 3 g</td>
+                  <td>506201grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna blonde #202 Light blonde, sachet midi, 3 g</td>
+                  <td>506202grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna blonde #203 Light chestnut, sachet midi, 3 g</td>
+                  <td>506203grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna blonde #204 Golden blonde, sachet midi, 3 g</td>
+                  <td>506204grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna blonde #205 Dark blonde, sachet midi, 3 g</td>
+                  <td>506205grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow henna #210 Amber concentrate, sachet midi, 3 g</td>
+                  <td>506210grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Mini Brow Henna Kit with Hyaluronic Mixing Base Included Limited edition, #102 Cold coffee</td>
+                  <td>501102miniGRT</td>
+                  <td>29.00</td>
+                  <td>26.10</td><td>23.20</td><td>20.30</td><td>17.40</td><td>15.95</td><td>14.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Mini Brow Henna Kit with Hyaluronic Mixing Base Included Limited edition #103 Rich taupe</td>
+                  <td>501103miniGRT</td>
+                  <td>29.00</td>
+                  <td>26.10</td><td>23.20</td><td>20.30</td><td>17.40</td><td>15.95</td><td>14.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Mini Brow Henna Kit with Hyaluronic Mixing Base Included Limited edition #104 Dark chocolate</td>
+                  <td>501104miniGRT</td>
+                  <td>29.00</td>
+                  <td>26.10</td><td>23.20</td><td>20.30</td><td>17.40</td><td>15.95</td><td>14.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Mini Brow Henna Kit with Hyaluronic Mixing Base Included Limited edition #106 Dust brown</td>
+                  <td>501106miniGRT</td>
+                  <td>29.00</td>
+                  <td>26.10</td><td>23.20</td><td>20.30</td><td>17.40</td><td>15.95</td><td>14.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Mini Brow Henna Kit with Hyaluronic Mixing Base Included Limited edition #107 Dark earth</td>
+                  <td>501107miniGRT</td>
+                  <td>29.00</td>
+                  <td>26.10</td><td>23.20</td><td>20.30</td><td>17.40</td><td>15.95</td><td>14.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Hyaluronic base for henna mixing, 50 ml</td>
+                  <td>502021en</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr class="print-category"><th colspan="9">Preparation &amp; care</th></tr><tr>
+                  <td class="print-product">BrowXenna® Mineral solution for henna mixing, 50 ml</td>
+                  <td>502001en</td>
+                  <td>15.00</td>
+                  <td>13.50</td><td>12.00</td><td>10.50</td><td>9.00</td><td>8.25</td><td>7.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Shampoo-foam for deep cleansing of eyebrows, 100 ml</td>
+                  <td>502004en</td>
+                  <td>17.00</td>
+                  <td>15.30</td><td>13.60</td><td>11.90</td><td>10.20</td><td>9.35</td><td>8.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Two-Phase tonic for henna washing off, 50 ml</td>
+                  <td>502008en</td>
+                  <td>15.00</td>
+                  <td>13.50</td><td>12.00</td><td>10.50</td><td>9.00</td><td>8.25</td><td>7.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Contour paste, 3 g</td>
+                  <td>502023</td>
+                  <td>9.90</td>
+                  <td>8.91</td><td>7.92</td><td>6.93</td><td>5.94</td><td>5.45</td><td>4.95</td>
+                </tr><tr class="print-category"><th colspan="9">Tints</th></tr><tr>
+                  <td class="print-product">BrowXenna® Henna and Tint remover, 15 ml</td>
+                  <td>502011en</td>
+                  <td>12.00</td>
+                  <td>10.80</td><td>9.60</td><td>8.40</td><td>7.20</td><td>6.60</td><td>6.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ Smart coloring system</td>
+                  <td>400008en</td>
+                  <td>77.00</td>
+                  <td>69.30</td><td>61.60</td><td>53.90</td><td>46.20</td><td>42.35</td><td>38.50</td>
+                </tr><tr class="print-contents"><td colspan="9"><b>Set contents:</b> Oxygen J₂ tints · Black, Graphite, Brown, Warm Walnut · Oxygen J₂ Clear Shade Diluter · Oxygen J₂ FixTone · Oxygen J₂ Developer 2.7%</td></tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ Mini set</td>
+                  <td>400008mini</td>
+                  <td>35.00</td>
+                  <td>31.50</td><td>28.00</td><td>24.50</td><td>21.00</td><td>19.25</td><td>17.50</td>
+                </tr><tr class="print-contents"><td colspan="9"><b>Set contents:</b> Oxygen J₂ mini tints · Black, Graphite, Brown, Warm Walnut · Oxygen J₂ Clear Shade Diluter · Oxygen J₂ Developer 2.7%</td></tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ Mini set (aluminum tubes 7 ml)</td>
+                  <td>400008mini1</td>
+                  <td>89.00</td>
+                  <td>80.10</td><td>71.20</td><td>62.30</td><td>53.40</td><td>48.95</td><td>44.50</td>
+                </tr><tr class="print-contents"><td colspan="9"><b>Set contents:</b> Oxygen J₂ aluminum tints 7 ml · Black, Graphite, Brown, Warm Walnut · Oxygen J₂ Clear Shade Diluter · Oxygen J₂ Developer 2.7%</td></tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ Tint for eyebrows and eyelashes, Black #2.07, 15 ml</td>
+                  <td>400001</td>
+                  <td>13.00</td>
+                  <td>11.70</td><td>10.40</td><td>9.10</td><td>7.80</td><td>7.15</td><td>6.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ Tint for eyebrows and eyelashes, Warm walnut #6.42, 15 ml</td>
+                  <td>400002</td>
+                  <td>13.00</td>
+                  <td>11.70</td><td>10.40</td><td>9.10</td><td>7.80</td><td>7.15</td><td>6.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ Tint for eyebrows and eyelashes, Graphite #3.11, 15 ml</td>
+                  <td>400003</td>
+                  <td>13.00</td>
+                  <td>11.70</td><td>10.40</td><td>9.10</td><td>7.80</td><td>7.15</td><td>6.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ Tint for eyebrows and eyelashes, Brown #5.67, 15 ml</td>
+                  <td>400004</td>
+                  <td>13.00</td>
+                  <td>11.70</td><td>10.40</td><td>9.10</td><td>7.80</td><td>7.15</td><td>6.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ Tint for eyebrows and eyelashes, Сlear shade diluter #0.0, 15 ml</td>
+                  <td>400000</td>
+                  <td>13.00</td>
+                  <td>11.70</td><td>10.40</td><td>9.10</td><td>7.80</td><td>7.15</td><td>6.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ Cream - Activator 1.8%, 30 ml</td>
+                  <td>400018grt</td>
+                  <td>8.60</td>
+                  <td>7.74</td><td>6.88</td><td>6.02</td><td>5.16</td><td>4.73</td><td>4.30</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ Cream - Activator 2.7%, 30 ml</td>
+                  <td>400005grt</td>
+                  <td>9.80</td>
+                  <td>8.82</td><td>7.84</td><td>6.86</td><td>5.88</td><td>5.39</td><td>4.90</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ FixTone Fluide-Tone Stabilizer for Eyebrows and Eyelashes, 50 ml</td>
+                  <td>400006</td>
+                  <td>11.60</td>
+                  <td>10.44</td><td>9.28</td><td>8.12</td><td>6.96</td><td>6.38</td><td>5.80</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow pigment Lume, #01 Graphite, 15 ml</td>
+                  <td>401101</td>
+                  <td>11.60</td>
+                  <td>10.44</td><td>9.28</td><td>8.12</td><td>6.96</td><td>6.38</td><td>5.80</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow pigment Lume, #02 Dark brown, 15 ml</td>
+                  <td>401102</td>
+                  <td>11.60</td>
+                  <td>10.44</td><td>9.28</td><td>8.12</td><td>6.96</td><td>6.38</td><td>5.80</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow pigment Lume, #03 Copper, 15 ml</td>
+                  <td>401103</td>
+                  <td>11.60</td>
+                  <td>10.44</td><td>9.28</td><td>8.12</td><td>6.96</td><td>6.38</td><td>5.80</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow pigment Lume, #04 Light brown, 15 ml</td>
+                  <td>401104</td>
+                  <td>11.60</td>
+                  <td>10.44</td><td>9.28</td><td>8.12</td><td>6.96</td><td>6.38</td><td>5.80</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® RainBrow Coloring direct action pigment for eyebrows, Hot red, 15 ml</td>
+                  <td>401002grt</td>
+                  <td>8.00</td>
+                  <td>7.20</td><td>6.40</td><td>5.60</td><td>4.80</td><td>4.40</td><td>4.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® RainBrow Coloring direct action pigment for eyebrows, Barbie pink, 15 ml</td>
+                  <td>401001grt</td>
+                  <td>8.00</td>
+                  <td>7.20</td><td>6.40</td><td>5.60</td><td>4.80</td><td>4.40</td><td>4.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® RainBrow Coloring direct action pigment for eyebrows, Dark blue, 15 ml</td>
+                  <td>401007grt</td>
+                  <td>8.00</td>
+                  <td>7.20</td><td>6.40</td><td>5.60</td><td>4.80</td><td>4.40</td><td>4.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® RainBrow Coloring direct action pigment for eyebrows, Ultraviolet, 15 ml</td>
+                  <td>401008grt</td>
+                  <td>9.00</td>
+                  <td>8.10</td><td>7.20</td><td>6.30</td><td>5.40</td><td>4.95</td><td>4.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ · tint DUO 2×7 ml, Clear Shade Diluter #0.0</td>
+                  <td>403000grt</td>
+                  <td>16.50</td>
+                  <td>14.85</td><td>13.20</td><td>11.55</td><td>9.90</td><td>9.08</td><td>8.25</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ · tint DUO 2×7 ml, Black #2.07</td>
+                  <td>403001grt</td>
+                  <td>16.50</td>
+                  <td>14.85</td><td>13.20</td><td>11.55</td><td>9.90</td><td>9.08</td><td>8.25</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ · tint DUO 2×7 ml, Warm walnut #6.42</td>
+                  <td>403002grt</td>
+                  <td>16.50</td>
+                  <td>14.85</td><td>13.20</td><td>11.55</td><td>9.90</td><td>9.08</td><td>8.25</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ · tint DUO 2×7 ml, Graphite #3.11</td>
+                  <td>403003grt</td>
+                  <td>16.50</td>
+                  <td>14.85</td><td>13.20</td><td>11.55</td><td>9.90</td><td>9.08</td><td>8.25</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ · tint DUO 2×7 ml, Brown #5.67</td>
+                  <td>403004grt</td>
+                  <td>16.50</td>
+                  <td>14.85</td><td>13.20</td><td>11.55</td><td>9.90</td><td>9.08</td><td>8.25</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ · tint 7ml + oxidant 7ml kit, Black #2.07</td>
+                  <td>400041grt</td>
+                  <td>16.90</td>
+                  <td>15.21</td><td>13.52</td><td>11.83</td><td>10.14</td><td>9.30</td><td>8.45</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ · tint 7ml + oxidant 7ml kit, Warm walnut #6.42</td>
+                  <td>400042grt</td>
+                  <td>16.90</td>
+                  <td>15.21</td><td>13.52</td><td>11.83</td><td>10.14</td><td>9.30</td><td>8.45</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ · tint 7ml + oxidant 7ml kit, Graphite #3.11</td>
+                  <td>400043grt</td>
+                  <td>16.90</td>
+                  <td>15.21</td><td>13.52</td><td>11.83</td><td>10.14</td><td>9.30</td><td>8.45</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oxygen J₂ · tint 7ml + oxidant 7ml kit, Brown #5.67</td>
+                  <td>400044grt</td>
+                  <td>16.90</td>
+                  <td>15.21</td><td>13.52</td><td>11.83</td><td>10.14</td><td>9.30</td><td>8.45</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Tint Kit · pigment capsule, Black #01</td>
+                  <td>402001grt</td>
+                  <td>19.00</td>
+                  <td>17.10</td><td>15.20</td><td>13.30</td><td>11.40</td><td>10.45</td><td>9.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Tint Kit · pigment capsule, Dark Brown #02</td>
+                  <td>402002grt</td>
+                  <td>19.00</td>
+                  <td>17.10</td><td>15.20</td><td>13.30</td><td>11.40</td><td>10.45</td><td>9.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Tint Kit · pigment capsule, Medium Brown #03</td>
+                  <td>402003grt</td>
+                  <td>19.00</td>
+                  <td>17.10</td><td>15.20</td><td>13.30</td><td>11.40</td><td>10.45</td><td>9.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Tint Kit · pigment capsule, Auburn #04</td>
+                  <td>402004grt</td>
+                  <td>19.00</td>
+                  <td>17.10</td><td>15.20</td><td>13.30</td><td>11.40</td><td>10.45</td><td>9.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Tint Kit · pigment capsule, Copper #05</td>
+                  <td>402005grt</td>
+                  <td>19.00</td>
+                  <td>17.10</td><td>15.20</td><td>13.30</td><td>11.40</td><td>10.45</td><td>9.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Tint Kit · pigment capsule, Blush blonde #06</td>
+                  <td>402006grt</td>
+                  <td>19.00</td>
+                  <td>17.10</td><td>15.20</td><td>13.30</td><td>11.40</td><td>10.45</td><td>9.50</td>
+                </tr><tr class="print-category"><th colspan="9">Bleaching</th></tr><tr>
+                  <td class="print-product">BrowXenna® Perfect Bleach Сream set</td>
+                  <td>400110grt</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr class="print-contents"><td colspan="9"><b>Set contents:</b> Perfect Bleach cream · 15 ml · Oxygen J₂ Developer 2.7% · 30 ml</td></tr><tr>
+                  <td class="print-product">BrowXenna® Perfect Bleach set</td>
+                  <td>400100</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr class="print-contents"><td colspan="9"><b>Set contents:</b> Perfect Bleach powder · 20 g · Oxygen J₂ Developer 2.7% · 30 ml · Measuring spoon</td></tr><tr>
+                  <td class="print-product">BrowXenna® Bleaching Powder Pink, 15 g</td>
+                  <td>400300grt</td>
+                  <td>15.00</td>
+                  <td>13.50</td><td>12.00</td><td>10.50</td><td>9.00</td><td>8.25</td><td>7.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Perfect Bleach bleaching powder, 15 g</td>
+                  <td>400010</td>
+                  <td>12.00</td>
+                  <td>10.80</td><td>9.60</td><td>8.40</td><td>7.20</td><td>6.60</td><td>6.00</td>
+                </tr><tr class="print-category"><th colspan="9">Lamination</th></tr><tr>
+                  <td class="print-product">BrowXenna® LamiPlex Express treatment Kit</td>
+                  <td>202000</td>
+                  <td>52.00</td>
+                  <td>46.80</td><td>41.60</td><td>36.40</td><td>31.20</td><td>28.60</td><td>26.00</td>
+                </tr><tr class="print-contents"><td colspan="9"><b>Set contents:</b> Step 1 Lift · Step 2 Fix · P Plex Recovery</td></tr><tr>
+                  <td class="print-product">BrowXenna® Protector Brow Guard, 15 ml</td>
+                  <td>202005</td>
+                  <td>12.10</td>
+                  <td>10.89</td><td>9.68</td><td>8.47</td><td>7.26</td><td>6.66</td><td>6.05</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® MonoStep Lamination, 10 ml</td>
+                  <td>202003</td>
+                  <td>24.90</td>
+                  <td>22.41</td><td>19.92</td><td>17.43</td><td>14.94</td><td>13.70</td><td>12.45</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Lami Brow Kit, Mono Step&amp;Protector</td>
+                  <td>202105grt</td>
+                  <td>44.00</td>
+                  <td>39.60</td><td>35.20</td><td>30.80</td><td>26.40</td><td>24.20</td><td>22.00</td>
+                </tr><tr class="print-contents"><td colspan="9"><b>Set contents:</b> MonoStep Lamination · Protector Brow Guard</td></tr><tr>
+                  <td class="print-product">BrowXenna® MonoStep Lami Lift</td>
+                  <td>202006grt</td>
+                  <td>44.00</td>
+                  <td>39.60</td><td>35.20</td><td>30.80</td><td>26.40</td><td>24.20</td><td>22.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Plex Bond Recovery, 10 ml</td>
+                  <td>202205</td>
+                  <td>19.90</td>
+                  <td>17.91</td><td>15.92</td><td>13.93</td><td>11.94</td><td>10.95</td><td>9.95</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Fix-X Lami Powder Glue, 3 ml</td>
+                  <td>202004grt</td>
+                  <td>25.00</td>
+                  <td>22.50</td><td>20.00</td><td>17.50</td><td>15.00</td><td>13.75</td><td>12.50</td>
+                </tr><tr class="print-category"><th colspan="9">Waxing</th></tr><tr>
+                  <td class="print-product">BrowXenna® Pre-waxing Lotion, 100 ml</td>
+                  <td>300001</td>
+                  <td>7.38</td>
+                  <td>6.64</td><td>5.90</td><td>5.17</td><td>4.43</td><td>4.06</td><td>3.69</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Pre-waxing Oil, 100 ml</td>
+                  <td>300002</td>
+                  <td>12.00</td>
+                  <td>10.80</td><td>9.60</td><td>8.40</td><td>7.20</td><td>6.60</td><td>6.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Post-waxing Oil, 100 ml</td>
+                  <td>300003</td>
+                  <td>12.00</td>
+                  <td>10.80</td><td>9.60</td><td>8.40</td><td>7.20</td><td>6.60</td><td>6.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Post-Wax Solvent, 100 ml</td>
+                  <td>300004</td>
+                  <td>12.38</td>
+                  <td>11.14</td><td>9.90</td><td>8.67</td><td>7.43</td><td>6.81</td><td>6.19</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Waxing System Brow wax, 60 g</td>
+                  <td>300005</td>
+                  <td>5.60</td>
+                  <td>5.04</td><td>4.48</td><td>3.92</td><td>3.36</td><td>3.08</td><td>2.80</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Talcum powder for sensitive skin, 50 ml</td>
+                  <td>300006</td>
+                  <td>3.63</td>
+                  <td>3.27</td><td>2.90</td><td>2.54</td><td>2.18</td><td>2.00</td><td>1.82</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Wooden applicators, 100 pcs pack</td>
+                  <td>300009</td>
+                  <td>8.75</td>
+                  <td>7.88</td><td>7.00</td><td>6.13</td><td>5.25</td><td>4.81</td><td>4.38</td>
+                </tr><tr class="print-category"><th colspan="9">Makeup &amp; styling</th></tr><tr>
+                  <td class="print-product">BrowXenna® Brow Sculpting and Shaping Pro Shape Brow Wax, 10 g</td>
+                  <td>600022</td>
+                  <td>11.30</td>
+                  <td>10.17</td><td>9.04</td><td>7.91</td><td>6.78</td><td>6.22</td><td>5.65</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Ice Frost Brow Gel, 8 ml</td>
+                  <td>600018</td>
+                  <td>17.50</td>
+                  <td>15.75</td><td>14.00</td><td>12.25</td><td>10.50</td><td>9.63</td><td>8.75</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna HydraFix Brow gel, 6 ml</td>
+                  <td>600023</td>
+                  <td>14.20</td>
+                  <td>12.78</td><td>11.36</td><td>9.94</td><td>8.52</td><td>7.81</td><td>7.10</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brow Sculpt Stick Wax, 5 ml</td>
+                  <td>600017</td>
+                  <td>19.90</td>
+                  <td>17.91</td><td>15.92</td><td>13.93</td><td>11.94</td><td>10.95</td><td>9.95</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Self-Sharpening Eyebrow Pencil #01 Ebony, 1 pcs</td>
+                  <td>901004</td>
+                  <td>8.90</td>
+                  <td>8.01</td><td>7.12</td><td>6.23</td><td>5.34</td><td>4.90</td><td>4.45</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Self-Sharpening Eyebrow Pencil #02 Dark Brown, 1 pcs</td>
+                  <td>901005</td>
+                  <td>8.90</td>
+                  <td>8.01</td><td>7.12</td><td>6.23</td><td>5.34</td><td>4.90</td><td>4.45</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Self-Sharpening Eyebrow Pencil #03 Ash Brown, 1 pcs</td>
+                  <td>901006</td>
+                  <td>8.90</td>
+                  <td>8.01</td><td>7.12</td><td>6.23</td><td>5.34</td><td>4.90</td><td>4.45</td>
+                </tr><tr class="print-category"><th colspan="9">Brow care</th></tr><tr>
+                  <td class="print-product">BrowXenna® Brow Scrub, 50 g</td>
+                  <td>503001</td>
+                  <td>7.80</td>
+                  <td>7.02</td><td>6.24</td><td>5.46</td><td>4.68</td><td>4.29</td><td>3.90</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Enzyme Scrub, 50g</td>
+                  <td>503002</td>
+                  <td>7.80</td>
+                  <td>7.02</td><td>6.24</td><td>5.46</td><td>4.68</td><td>4.29</td><td>3.90</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Green mask for eyebrows, 15 ml</td>
+                  <td>600003</td>
+                  <td>15.00</td>
+                  <td>13.50</td><td>12.00</td><td>10.50</td><td>9.00</td><td>8.25</td><td>7.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Oil for eyelash and eyebrow growth, 10 ml</td>
+                  <td>502012en</td>
+                  <td>15.00</td>
+                  <td>13.50</td><td>12.00</td><td>10.50</td><td>9.00</td><td>8.25</td><td>7.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Botex-X for eyebrows and eyelashes, 10 ml</td>
+                  <td>502014</td>
+                  <td>15.00</td>
+                  <td>13.50</td><td>12.00</td><td>10.50</td><td>9.00</td><td>8.25</td><td>7.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Peptide Serum for Eyebrows and Eyelashes, 6 ml</td>
+                  <td>600060grt</td>
+                  <td>31.00</td>
+                  <td>27.90</td><td>24.80</td><td>21.70</td><td>18.60</td><td>17.05</td><td>15.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Botеx-X for eyebrows and eyelashes, 7 ml</td>
+                  <td>502140grt</td>
+                  <td>12.00</td>
+                  <td>10.80</td><td>9.60</td><td>8.40</td><td>7.20</td><td>6.60</td><td>6.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Botex-X сoncentrate for eyebrows and eyelashes with ceramides, 5 g</td>
+                  <td>600006</td>
+                  <td>28.00</td>
+                  <td>25.20</td><td>22.40</td><td>19.60</td><td>16.80</td><td>15.40</td><td>14.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Usma oil for eyebrows and eyelashes, 5 ml</td>
+                  <td>502016</td>
+                  <td>10.00</td>
+                  <td>9.00</td><td>8.00</td><td>7.00</td><td>6.00</td><td>5.50</td><td>5.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Clear Herbal Care Brow Henna, 1 ml</td>
+                  <td>510120grt</td>
+                  <td>11.90</td>
+                  <td>10.71</td><td>9.52</td><td>8.33</td><td>7.14</td><td>6.55</td><td>5.95</td>
+                </tr><tr class="print-category"><th colspan="9">Tools &amp; accessories</th></tr><tr>
+                  <td class="print-product">BrowXenna® Eyebrow tweezers Expert wide slant 4/13, 1 pcs</td>
+                  <td>241002</td>
+                  <td>21.00</td>
+                  <td>18.90</td><td>16.80</td><td>14.70</td><td>12.60</td><td>11.55</td><td>10.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Eyebrow tweezers Expert petite 2/6, 1 pcs</td>
+                  <td>241004</td>
+                  <td>21.00</td>
+                  <td>18.90</td><td>16.80</td><td>14.70</td><td>12.60</td><td>11.55</td><td>10.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Eyebrow tweezers Expert point red 0/11, 1 pcs</td>
+                  <td>241003</td>
+                  <td>21.00</td>
+                  <td>18.90</td><td>16.80</td><td>14.70</td><td>12.60</td><td>11.55</td><td>10.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Threading thread, 1 pcs</td>
+                  <td>220000</td>
+                  <td>10.00</td>
+                  <td>9.00</td><td>8.00</td><td>7.00</td><td>6.00</td><td>5.50</td><td>5.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Eyebrow scissors silver, 1 pcs</td>
+                  <td>216017</td>
+                  <td>23.00</td>
+                  <td>20.70</td><td>18.40</td><td>16.10</td><td>13.80</td><td>12.65</td><td>11.50</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna®Eyebrow Tweezers beveled pointed, 1 pcs</td>
+                  <td>214300</td>
+                  <td>11.99</td>
+                  <td>10.79</td><td>9.59</td><td>8.39</td><td>7.19</td><td>6.59</td><td>6.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna®Eyebrow Tweezers beveled, 1 pcs</td>
+                  <td>214301</td>
+                  <td>11.99</td>
+                  <td>10.79</td><td>9.59</td><td>8.39</td><td>7.19</td><td>6.59</td><td>6.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® OXYGEN J₂ glass cup for Tint mixing, 1 pcs</td>
+                  <td>314069</td>
+                  <td>14.00</td>
+                  <td>12.60</td><td>11.20</td><td>9.80</td><td>8.40</td><td>7.70</td><td>7.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Balm for Protection and Shape Preservaion of Brushes, 17 g</td>
+                  <td>100201</td>
+                  <td>19.90</td>
+                  <td>17.91</td><td>15.92</td><td>13.93</td><td>11.94</td><td>10.95</td><td>9.95</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Eyebrow brush #9 &quot;Saber&quot; with a Beveled Tip and Rounded Edge, 1 pcs</td>
+                  <td>100013</td>
+                  <td>17.90</td>
+                  <td>16.11</td><td>14.32</td><td>12.53</td><td>10.74</td><td>9.85</td><td>8.95</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Ultrafine Eyebrow Brush #10 Strand-by-strand for Accurate Tinting, 1 pcs</td>
+                  <td>100014</td>
+                  <td>15.60</td>
+                  <td>14.04</td><td>12.48</td><td>10.92</td><td>9.36</td><td>8.58</td><td>7.80</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Eyebrow Brush #11 Stroke for Voluminous Shading of Hairs, 1 pcs</td>
+                  <td>100015</td>
+                  <td>13.90</td>
+                  <td>12.51</td><td>11.12</td><td>9.73</td><td>8.34</td><td>7.65</td><td>6.95</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brush №2 superfine, 1 pcs</td>
+                  <td>100002</td>
+                  <td>14.00</td>
+                  <td>12.60</td><td>11.20</td><td>9.80</td><td>8.40</td><td>7.70</td><td>7.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brush №3 for tapping, 1 pcs</td>
+                  <td>100003</td>
+                  <td>14.00</td>
+                  <td>12.60</td><td>11.20</td><td>9.80</td><td>8.40</td><td>7.70</td><td>7.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brush №5 Synthetic beveled superfine, 1 pcs</td>
+                  <td>102005</td>
+                  <td>12.00</td>
+                  <td>10.80</td><td>9.60</td><td>8.40</td><td>7.20</td><td>6.60</td><td>6.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Brush №7 Synthetic straight, 1 pcs</td>
+                  <td>102007</td>
+                  <td>12.00</td>
+                  <td>10.80</td><td>9.60</td><td>8.40</td><td>7.20</td><td>6.60</td><td>6.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Set of brushes №6 (beveled), 1 pcs</td>
+                  <td>100010</td>
+                  <td>10.00</td>
+                  <td>9.00</td><td>8.00</td><td>7.00</td><td>6.00</td><td>5.50</td><td>5.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® Set of brushes №8 (beveled), 1 pcs</td>
+                  <td>100011</td>
+                  <td>10.00</td>
+                  <td>9.00</td><td>8.00</td><td>7.00</td><td>6.00</td><td>5.50</td><td>5.00</td>
+                </tr><tr>
+                  <td class="print-product">BrowXenna® cosmetic razor blade, 1 pcs</td>
+                  <td>114043bx</td>
+                  <td>3.00</td>
+                  <td>2.70</td><td>2.40</td><td>2.10</td><td>1.80</td><td>1.65</td><td>1.50</td>
+                </tr><tr class="print-brand"><th colspan="9">Lena Levi®</th></tr><tr class="print-category"><th colspan="9">Tints</th></tr><tr>
+                  <td class="print-product">LenaLevi® Powder Tint set for brows</td>
+                  <td>600100</td>
+                  <td>24.00</td>
+                  <td>21.60</td><td>19.20</td><td>16.80</td><td>14.40</td><td>13.20</td><td>12.00</td>
+                </tr><tr class="print-contents"><td colspan="9"><b>Set contents:</b> Lena Levi Powder Tint · Lena Levi Gel Activator</td></tr><tr>
+                  <td class="print-product">LenaLevi® Gel activator, 50 ml</td>
+                  <td>600113</td>
+                  <td>15.00</td>
+                  <td>13.50</td><td>12.00</td><td>10.50</td><td>9.00</td><td>8.25</td><td>7.50</td>
+                </tr><tr class="print-category"><th colspan="9">Brow care</th></tr><tr>
+                  <td class="print-product">LenaLevi® Enzyme Powder, 1 pcs</td>
+                  <td>600400grt</td>
+                  <td>15.00</td>
+                  <td>13.50</td><td>12.00</td><td>10.50</td><td>9.00</td><td>8.25</td><td>7.50</td>
+                </tr><tr>
+                  <td class="print-product">LenaLevi® Spray Cleanser 3-in-1, 50 ml</td>
+                  <td>600011</td>
+                  <td>8.00</td>
+                  <td>7.20</td><td>6.40</td><td>5.60</td><td>4.80</td><td>4.40</td><td>4.00</td>
+                </tr><tr>
+                  <td class="print-product">LenaLevi® Hyaluronic serum foam with mucin, 40 ml</td>
+                  <td>600054grt</td>
+                  <td>17.00</td>
+                  <td>15.30</td><td>13.60</td><td>11.90</td><td>10.20</td><td>9.35</td><td>8.50</td>
+                </tr><tr>
+                  <td class="print-product">LenaLevi® Intensive care 7-in-1, 50 ml</td>
+                  <td>600010</td>
+                  <td>9.00</td>
+                  <td>8.10</td><td>7.20</td><td>6.30</td><td>5.40</td><td>4.95</td><td>4.50</td>
+                </tr><tr class="print-category"><th colspan="9">Tools &amp; accessories</th></tr><tr>
+                  <td class="print-product">Lena Levi® Brush №1 beveled superfine, 1 pcs</td>
+                  <td>101001</td>
+                  <td>14.00</td>
+                  <td>12.60</td><td>11.20</td><td>9.80</td><td>8.40</td><td>7.70</td><td>7.00</td>
+                </tr><tr>
+                  <td class="print-product">Lena Levi® Brush №2 beveled, 1 pcs</td>
+                  <td>101002</td>
+                  <td>14.00</td>
+                  <td>12.60</td><td>11.20</td><td>9.80</td><td>8.40</td><td>7.70</td><td>7.00</td>
+                </tr><tr>
+                  <td class="print-product">Lena Levi® Brush №3 beveled superfine, 1 pcs</td>
+                  <td>101003</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">Lena Levi® Brush №9 oval, 1 pcs</td>
+                  <td>101009</td>
+                  <td>14.00</td>
+                  <td>12.60</td><td>11.20</td><td>9.80</td><td>8.40</td><td>7.70</td><td>7.00</td>
+                </tr><tr>
+                  <td class="print-product">Lena Levi® Brush №10 superfine oval, 1 pcs</td>
+                  <td>101010</td>
+                  <td>16.00</td>
+                  <td>14.40</td><td>12.80</td><td>11.20</td><td>9.60</td><td>8.80</td><td>8.00</td>
+                </tr><tr>
+                  <td class="print-product">Lena Levi® Brush №13 superfine, 1 pcs</td>
+                  <td>101013</td>
+                  <td>14.00</td>
+                  <td>12.60</td><td>11.20</td><td>9.80</td><td>8.40</td><td>7.70</td><td>7.00</td>
+                </tr><tr>
+                  <td class="print-product">Lena Levi® Brush №15 natural, 1 pcs</td>
+                  <td>101015</td>
+                  <td>14.00</td>
+                  <td>12.60</td><td>11.20</td><td>9.80</td><td>8.40</td><td>7.70</td><td>7.00</td>
+                </tr><tr class="print-brand"><th colspan="9">Levian</th></tr><tr class="print-category"><th colspan="9">Tints</th></tr><tr>
+                  <td class="print-product">Levian Eyebrows and eyelashes Tint, Black, 15 ml</td>
+                  <td>400013</td>
+                  <td>9.00</td>
+                  <td>8.10</td><td>7.20</td><td>6.30</td><td>5.40</td><td>4.95</td><td>4.50</td>
+                </tr><tr>
+                  <td class="print-product">Levian Eyebrows and eyelashes Tint, Brown, 15 ml</td>
+                  <td>400014</td>
+                  <td>9.00</td>
+                  <td>8.10</td><td>7.20</td><td>6.30</td><td>5.40</td><td>4.95</td><td>4.50</td>
+                </tr><tr>
+                  <td class="print-product">Levian Eyebrows and eyelashes Tint, Light brown, 15 ml</td>
+                  <td>400015</td>
+                  <td>9.00</td>
+                  <td>8.10</td><td>7.20</td><td>6.30</td><td>5.40</td><td>4.95</td><td>4.50</td>
+                </tr><tr>
+                  <td class="print-product">Levian Eyebrows and eyelashes Tint, Soft brown, 15 ml</td>
+                  <td>400016</td>
+                  <td>9.00</td>
+                  <td>8.10</td><td>7.20</td><td>6.30</td><td>5.40</td><td>4.95</td><td>4.50</td>
+                </tr><tr>
+                  <td class="print-product">Levian Cream-oxidant, 3%, 30 ml</td>
+                  <td>400017</td>
+                  <td>5.90</td>
+                  <td>5.31</td><td>4.72</td><td>4.13</td><td>3.54</td><td>3.25</td><td>2.95</td>
+                </tr></tbody>
+    </table>
+  </main>
+
+  <script>
+    const DATA={"products":[{"sku":"504001en","name":"BrowXenna® Shape and color Starter Kit","brand":"BrowXenna®","category":"Starter kits","rrp":80.0,"prices":{"10":72.0,"20":64.0,"30":56.0,"40":48.0,"45":44.0,"50":40.0},"contents":["Brow Henna mini-sachets 1 g · #101, #102, #106, #107, #202, #203, #205","Oxygen J₂ mini tints 5 ml · Black, Graphite, Brown, Warm Walnut","Oxygen J₂ Clear Shade Diluter","Oxygen J₂ Developer 2.7%","Mineral Solution for henna mixing · 30 ml","Two-Phase Tonic · 30 ml","Deep Cleansing Shampoo-Foam · 30 ml","Eyebrow ruler","Threading thread","Contour white paste","Bevel-pointed tweezers","Brow Brush #2","Glass mixing cup","Wrap Brow Pencil","Single-sided cosmetic blade"]},{"sku":"501200en","name":"BrowXenna® Brow henna Set Blonde","brand":"BrowXenna®","category":"Brow henna","rrp":90.0,"prices":{"10":81.0,"20":72.0,"30":63.0,"40":54.0,"45":49.5,"50":45.0},"contents":["Brow Henna #201 Pearl Blonde","Brow Henna #202 Light Blonde","Brow Henna #203 Light Chestnut"]},{"sku":"501100en","name":"BrowXenna® Brow henna Set Brunette","brand":"BrowXenna®","category":"Brow henna","rrp":90.0,"prices":{"10":81.0,"20":72.0,"30":63.0,"40":54.0,"45":49.5,"50":45.0},"contents":["Brow Henna #101 Neutral Brown","Brow Henna #102 Cold Coffee","Brow Henna #103 Rich Taupe"]},{"sku":"501101grt","name":"BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #101 Neutral Brown","brand":"BrowXenna®","category":"Brow henna","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":[]},{"sku":"501102grt","name":"BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #102 Cold Coffee","brand":"BrowXenna®","category":"Brow henna","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":[]},{"sku":"501103grt","name":"BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #103 Rich Taupe","brand":"BrowXenna®","category":"Brow henna","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":[]},{"sku":"501104grt","name":"BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #104 Dark chocolate","brand":"BrowXenna®","category":"Brow henna","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":[]},{"sku":"501105grt","name":"BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #105 Frosty chestnut","brand":"BrowXenna®","category":"Brow henna","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":[]},{"sku":"501106grt","name":"BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #106 Dust brown","brand":"BrowXenna®","category":"Brow henna","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":[]},{"sku":"501107grt","name":"BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #107 Dark earth","brand":"BrowXenna®","category":"Brow henna","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":[]},{"sku":"501108grt","name":"BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #108 Wood wine","brand":"BrowXenna®","category":"Brow henna","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":[]},{"sku":"501201grt","name":"BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #201 Pearl blonde","brand":"BrowXenna®","category":"Brow henna","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":[]},{"sku":"501202grt","name":"BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #202 Light blonde","brand":"BrowXenna®","category":"Brow henna","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":[]},{"sku":"501203grt","name":"BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #203 Light chestnut","brand":"BrowXenna®","category":"Brow henna","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":[]},{"sku":"501204grt","name":"BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #204 Golden blonde","brand":"BrowXenna®","category":"Brow henna","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":[]},{"sku":"501205grt","name":"BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #205 Dark blonde","brand":"BrowXenna®","category":"Brow henna","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":[]},{"sku":"501110grt","name":"BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #110 Graphite concentrate","brand":"BrowXenna®","category":"Brow henna","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":[]},{"sku":"501210grt","name":"BrowXenna® Brow Henna Kit with Hyaluronic Mixing Base Included #210 Amber concentrate","brand":"BrowXenna®","category":"Brow henna","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":[]},{"sku":"500101en","name":"BrowXenna® Brow henna brunette #101 Neutral brown, sachet refill, 6 g","brand":"BrowXenna®","category":"Brow henna","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"500102en","name":"BrowXenna® Brow henna brunette #102 Cold coffee, sachet refill, 6 g","brand":"BrowXenna®","category":"Brow henna","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"500103en","name":"BrowXenna® Brow henna brunette #103 Rich taupe, sachet refill, 6 g","brand":"BrowXenna®","category":"Brow henna","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"500104en","name":"BrowXenna® Brow henna brunette #104 Dark chocolate, sachet refill, 6 g","brand":"BrowXenna®","category":"Brow henna","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"500105en","name":"BrowXenna® Brow henna brunette #105 Frosty chestnut, sachet refill, 6 g","brand":"BrowXenna®","category":"Brow henna","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"500106en","name":"BrowXenna® Brow henna brunette #106 Dust brown, sachet refill, 6 g","brand":"BrowXenna®","category":"Brow henna","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"500107en","name":"BrowXenna® Brow henna brunette #107 Dark earth, sachet refill, 6 g","brand":"BrowXenna®","category":"Brow henna","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"500108en","name":"BrowXenna® Brow henna brunette #108 Wood wine, sachet refill, 6 g","brand":"BrowXenna®","category":"Brow henna","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"500201en","name":"BrowXenna® Brow henna blonde #201 Pearl blonde, sachet refill, 6 g","brand":"BrowXenna®","category":"Brow henna","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"500202en","name":"BrowXenna® Brow henna blonde #202 Light blonde, sachet refill, 6 g","brand":"BrowXenna®","category":"Brow henna","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"500203en","name":"BrowXenna® Brow henna blonde #203 Light chestnut, sachet refill, 6 g","brand":"BrowXenna®","category":"Brow henna","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"500204en","name":"BrowXenna® Brow henna blonde #204 Golden blonde, sachet refill, 6 g","brand":"BrowXenna®","category":"Brow henna","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"500205en","name":"BrowXenna® Brow henna blonde #205 Dark blonde, sachet refill, 6 g","brand":"BrowXenna®","category":"Brow henna","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"500110en","name":"BrowXenna® Brow henna #110 Graphite concentrate, sachet refill, 6 g","brand":"BrowXenna®","category":"Brow henna","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"500210en","name":"BrowXenna® Brow henna #210 Amber concentrate, sachet refill, 6 g","brand":"BrowXenna®","category":"Brow henna","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"506101grt","name":"BrowXenna® Brow henna brunette #101 Neutral brown, sachet midi, 3 g","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"506102grt","name":"BrowXenna® Brow henna brunette #102 Cold coffee, sachet midi, 3 g","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"506103grt","name":"BrowXenna® Brow henna brunette #103 Rich taupe, sachet midi, 3 g","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"506104grt","name":"BrowXenna® Brow henna brunette #104 Dark chocolate, sachet midi, 3 g","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"506105grt","name":"BrowXenna® Brow henna brunette #105 Frosty chestnut, sachet midi, 3 g","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"506106grt","name":"BrowXenna® Brow henna brunette #106 Dust brown, sachet midi, 3 g","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"506107grt","name":"BrowXenna® Brow henna brunette #107 Dark earth, sachet midi, 3 g","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"506108grt","name":"BrowXenna® Brow henna brunette #108 Wood wine, sachet midi, 3 g","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"506110grt","name":"BrowXenna® Brow henna #110 Graphite concentrate, sachet midi, 3 g","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"506201grt","name":"BrowXenna® Brow henna blonde #201 Pearl blonde, sachet midi, 3 g","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"506202grt","name":"BrowXenna® Brow henna blonde #202 Light blonde, sachet midi, 3 g","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"506203grt","name":"BrowXenna® Brow henna blonde #203 Light chestnut, sachet midi, 3 g","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"506204grt","name":"BrowXenna® Brow henna blonde #204 Golden blonde, sachet midi, 3 g","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"506205grt","name":"BrowXenna® Brow henna blonde #205 Dark blonde, sachet midi, 3 g","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"506210grt","name":"BrowXenna® Brow henna #210 Amber concentrate, sachet midi, 3 g","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"501102miniGRT","name":"BrowXenna® Mini Brow Henna Kit with Hyaluronic Mixing Base Included Limited edition, #102 Cold coffee","brand":"BrowXenna®","category":"Brow henna","rrp":29.0,"prices":{"10":26.1,"20":23.2,"30":20.3,"40":17.4,"45":15.95,"50":14.5},"contents":[]},{"sku":"501103miniGRT","name":"BrowXenna® Mini Brow Henna Kit with Hyaluronic Mixing Base Included Limited edition #103 Rich taupe","brand":"BrowXenna®","category":"Brow henna","rrp":29.0,"prices":{"10":26.1,"20":23.2,"30":20.3,"40":17.4,"45":15.95,"50":14.5},"contents":[]},{"sku":"501104miniGRT","name":"BrowXenna® Mini Brow Henna Kit with Hyaluronic Mixing Base Included Limited edition #104 Dark chocolate","brand":"BrowXenna®","category":"Brow henna","rrp":29.0,"prices":{"10":26.1,"20":23.2,"30":20.3,"40":17.4,"45":15.95,"50":14.5},"contents":[]},{"sku":"501106miniGRT","name":"BrowXenna® Mini Brow Henna Kit with Hyaluronic Mixing Base Included Limited edition #106 Dust brown","brand":"BrowXenna®","category":"Brow henna","rrp":29.0,"prices":{"10":26.1,"20":23.2,"30":20.3,"40":17.4,"45":15.95,"50":14.5},"contents":[]},{"sku":"501107miniGRT","name":"BrowXenna® Mini Brow Henna Kit with Hyaluronic Mixing Base Included Limited edition #107 Dark earth","brand":"BrowXenna®","category":"Brow henna","rrp":29.0,"prices":{"10":26.1,"20":23.2,"30":20.3,"40":17.4,"45":15.95,"50":14.5},"contents":[]},{"sku":"502001en","name":"BrowXenna® Mineral solution for henna mixing, 50 ml","brand":"BrowXenna®","category":"Preparation & care","rrp":15.0,"prices":{"10":13.5,"20":12.0,"30":10.5,"40":9.0,"45":8.25,"50":7.5},"contents":[]},{"sku":"502021en","name":"BrowXenna® Hyaluronic base for henna mixing, 50 ml","brand":"BrowXenna®","category":"Brow henna","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"502004en","name":"BrowXenna® Shampoo-foam for deep cleansing of eyebrows, 100 ml","brand":"BrowXenna®","category":"Preparation & care","rrp":17.0,"prices":{"10":15.3,"20":13.6,"30":11.9,"40":10.2,"45":9.35,"50":8.5},"contents":[]},{"sku":"502008en","name":"BrowXenna® Two-Phase tonic for henna washing off, 50 ml","brand":"BrowXenna®","category":"Preparation & care","rrp":15.0,"prices":{"10":13.5,"20":12.0,"30":10.5,"40":9.0,"45":8.25,"50":7.5},"contents":[]},{"sku":"502011en","name":"BrowXenna® Henna and Tint remover, 15 ml","brand":"BrowXenna®","category":"Tints","rrp":12.0,"prices":{"10":10.8,"20":9.6,"30":8.4,"40":7.2,"45":6.6,"50":6.0},"contents":[]},{"sku":"502023","name":"BrowXenna® Contour paste, 3 g","brand":"BrowXenna®","category":"Preparation & care","rrp":9.9,"prices":{"10":8.91,"20":7.92,"30":6.93,"40":5.94,"45":5.45,"50":4.95},"contents":[]},{"sku":"400008en","name":"BrowXenna® Oxygen J₂ Smart coloring system","brand":"BrowXenna®","category":"Tints","rrp":77.0,"prices":{"10":69.3,"20":61.6,"30":53.9,"40":46.2,"45":42.35,"50":38.5},"contents":["Oxygen J₂ tints · Black, Graphite, Brown, Warm Walnut","Oxygen J₂ Clear Shade Diluter","Oxygen J₂ FixTone","Oxygen J₂ Developer 2.7%"]},{"sku":"400008mini","name":"BrowXenna® Oxygen J₂ Mini set","brand":"BrowXenna®","category":"Tints","rrp":35.0,"prices":{"10":31.5,"20":28.0,"30":24.5,"40":21.0,"45":19.25,"50":17.5},"contents":["Oxygen J₂ mini tints · Black, Graphite, Brown, Warm Walnut","Oxygen J₂ Clear Shade Diluter","Oxygen J₂ Developer 2.7%"]},{"sku":"400008mini1","name":"BrowXenna® Oxygen J₂ Mini set (aluminum tubes 7 ml)","brand":"BrowXenna®","category":"Tints","rrp":89.0,"prices":{"10":80.1,"20":71.2,"30":62.3,"40":53.4,"45":48.95,"50":44.5},"contents":["Oxygen J₂ aluminum tints 7 ml · Black, Graphite, Brown, Warm Walnut","Oxygen J₂ Clear Shade Diluter","Oxygen J₂ Developer 2.7%"]},{"sku":"400001","name":"BrowXenna® Oxygen J₂ Tint for eyebrows and eyelashes, Black #2.07, 15 ml","brand":"BrowXenna®","category":"Tints","rrp":13.0,"prices":{"10":11.7,"20":10.4,"30":9.1,"40":7.8,"45":7.15,"50":6.5},"contents":[]},{"sku":"400002","name":"BrowXenna® Oxygen J₂ Tint for eyebrows and eyelashes, Warm walnut #6.42, 15 ml","brand":"BrowXenna®","category":"Tints","rrp":13.0,"prices":{"10":11.7,"20":10.4,"30":9.1,"40":7.8,"45":7.15,"50":6.5},"contents":[]},{"sku":"400003","name":"BrowXenna® Oxygen J₂ Tint for eyebrows and eyelashes, Graphite #3.11, 15 ml","brand":"BrowXenna®","category":"Tints","rrp":13.0,"prices":{"10":11.7,"20":10.4,"30":9.1,"40":7.8,"45":7.15,"50":6.5},"contents":[]},{"sku":"400004","name":"BrowXenna® Oxygen J₂ Tint for eyebrows and eyelashes, Brown #5.67, 15 ml","brand":"BrowXenna®","category":"Tints","rrp":13.0,"prices":{"10":11.7,"20":10.4,"30":9.1,"40":7.8,"45":7.15,"50":6.5},"contents":[]},{"sku":"400000","name":"BrowXenna® Oxygen J₂ Tint for eyebrows and eyelashes, Сlear shade diluter #0.0, 15 ml","brand":"BrowXenna®","category":"Tints","rrp":13.0,"prices":{"10":11.7,"20":10.4,"30":9.1,"40":7.8,"45":7.15,"50":6.5},"contents":[]},{"sku":"400018grt","name":"BrowXenna® Oxygen J₂ Cream - Activator 1.8%, 30 ml","brand":"BrowXenna®","category":"Tints","rrp":8.6,"prices":{"10":7.74,"20":6.88,"30":6.02,"40":5.16,"45":4.73,"50":4.3},"contents":[]},{"sku":"400005grt","name":"BrowXenna® Oxygen J₂ Cream - Activator 2.7%, 30 ml","brand":"BrowXenna®","category":"Tints","rrp":9.8,"prices":{"10":8.82,"20":7.84,"30":6.86,"40":5.88,"45":5.39,"50":4.9},"contents":[]},{"sku":"400006","name":"BrowXenna® Oxygen J₂ FixTone Fluide-Tone Stabilizer for Eyebrows and Eyelashes, 50 ml","brand":"BrowXenna®","category":"Tints","rrp":11.6,"prices":{"10":10.44,"20":9.28,"30":8.12,"40":6.96,"45":6.38,"50":5.8},"contents":[]},{"sku":"401101","name":"BrowXenna® Brow pigment Lume, #01 Graphite, 15 ml","brand":"BrowXenna®","category":"Tints","rrp":11.6,"prices":{"10":10.44,"20":9.28,"30":8.12,"40":6.96,"45":6.38,"50":5.8},"contents":[]},{"sku":"401102","name":"BrowXenna® Brow pigment Lume, #02 Dark brown, 15 ml","brand":"BrowXenna®","category":"Tints","rrp":11.6,"prices":{"10":10.44,"20":9.28,"30":8.12,"40":6.96,"45":6.38,"50":5.8},"contents":[]},{"sku":"401103","name":"BrowXenna® Brow pigment Lume, #03 Copper, 15 ml","brand":"BrowXenna®","category":"Tints","rrp":11.6,"prices":{"10":10.44,"20":9.28,"30":8.12,"40":6.96,"45":6.38,"50":5.8},"contents":[]},{"sku":"401104","name":"BrowXenna® Brow pigment Lume, #04 Light brown, 15 ml","brand":"BrowXenna®","category":"Tints","rrp":11.6,"prices":{"10":10.44,"20":9.28,"30":8.12,"40":6.96,"45":6.38,"50":5.8},"contents":[]},{"sku":"401002grt","name":"BrowXenna® RainBrow Coloring direct action pigment for eyebrows, Hot red, 15 ml","brand":"BrowXenna®","category":"Tints","rrp":8.0,"prices":{"10":7.2,"20":6.4,"30":5.6,"40":4.8,"45":4.4,"50":4.0},"contents":[]},{"sku":"401001grt","name":"BrowXenna® RainBrow Coloring direct action pigment for eyebrows, Barbie pink, 15 ml","brand":"BrowXenna®","category":"Tints","rrp":8.0,"prices":{"10":7.2,"20":6.4,"30":5.6,"40":4.8,"45":4.4,"50":4.0},"contents":[]},{"sku":"401007grt","name":"BrowXenna® RainBrow Coloring direct action pigment for eyebrows, Dark blue, 15 ml","brand":"BrowXenna®","category":"Tints","rrp":8.0,"prices":{"10":7.2,"20":6.4,"30":5.6,"40":4.8,"45":4.4,"50":4.0},"contents":[]},{"sku":"401008grt","name":"BrowXenna® RainBrow Coloring direct action pigment for eyebrows, Ultraviolet, 15 ml","brand":"BrowXenna®","category":"Tints","rrp":9.0,"prices":{"10":8.1,"20":7.2,"30":6.3,"40":5.4,"45":4.95,"50":4.5},"contents":[]},{"sku":"403000grt","name":"BrowXenna® Oxygen J₂ · tint DUO 2×7 ml, Clear Shade Diluter #0.0","brand":"BrowXenna®","category":"Tints","rrp":16.5,"prices":{"10":14.85,"20":13.2,"30":11.55,"40":9.9,"45":9.08,"50":8.25},"contents":[]},{"sku":"403001grt","name":"BrowXenna® Oxygen J₂ · tint DUO 2×7 ml, Black #2.07","brand":"BrowXenna®","category":"Tints","rrp":16.5,"prices":{"10":14.85,"20":13.2,"30":11.55,"40":9.9,"45":9.08,"50":8.25},"contents":[]},{"sku":"403002grt","name":"BrowXenna® Oxygen J₂ · tint DUO 2×7 ml, Warm walnut #6.42","brand":"BrowXenna®","category":"Tints","rrp":16.5,"prices":{"10":14.85,"20":13.2,"30":11.55,"40":9.9,"45":9.08,"50":8.25},"contents":[]},{"sku":"403003grt","name":"BrowXenna® Oxygen J₂ · tint DUO 2×7 ml, Graphite #3.11","brand":"BrowXenna®","category":"Tints","rrp":16.5,"prices":{"10":14.85,"20":13.2,"30":11.55,"40":9.9,"45":9.08,"50":8.25},"contents":[]},{"sku":"403004grt","name":"BrowXenna® Oxygen J₂ · tint DUO 2×7 ml, Brown #5.67","brand":"BrowXenna®","category":"Tints","rrp":16.5,"prices":{"10":14.85,"20":13.2,"30":11.55,"40":9.9,"45":9.08,"50":8.25},"contents":[]},{"sku":"400041grt","name":"BrowXenna® Oxygen J₂ · tint 7ml + oxidant 7ml kit, Black #2.07","brand":"BrowXenna®","category":"Tints","rrp":16.9,"prices":{"10":15.21,"20":13.52,"30":11.83,"40":10.14,"45":9.3,"50":8.45},"contents":[]},{"sku":"400042grt","name":"BrowXenna® Oxygen J₂ · tint 7ml + oxidant 7ml kit, Warm walnut #6.42","brand":"BrowXenna®","category":"Tints","rrp":16.9,"prices":{"10":15.21,"20":13.52,"30":11.83,"40":10.14,"45":9.3,"50":8.45},"contents":[]},{"sku":"400043grt","name":"BrowXenna® Oxygen J₂ · tint 7ml + oxidant 7ml kit, Graphite #3.11","brand":"BrowXenna®","category":"Tints","rrp":16.9,"prices":{"10":15.21,"20":13.52,"30":11.83,"40":10.14,"45":9.3,"50":8.45},"contents":[]},{"sku":"400044grt","name":"BrowXenna® Oxygen J₂ · tint 7ml + oxidant 7ml kit, Brown #5.67","brand":"BrowXenna®","category":"Tints","rrp":16.9,"prices":{"10":15.21,"20":13.52,"30":11.83,"40":10.14,"45":9.3,"50":8.45},"contents":[]},{"sku":"402001grt","name":"BrowXenna® Tint Kit · pigment capsule, Black #01","brand":"BrowXenna®","category":"Tints","rrp":19.0,"prices":{"10":17.1,"20":15.2,"30":13.3,"40":11.4,"45":10.45,"50":9.5},"contents":[]},{"sku":"402002grt","name":"BrowXenna® Tint Kit · pigment capsule, Dark Brown #02","brand":"BrowXenna®","category":"Tints","rrp":19.0,"prices":{"10":17.1,"20":15.2,"30":13.3,"40":11.4,"45":10.45,"50":9.5},"contents":[]},{"sku":"402003grt","name":"BrowXenna® Tint Kit · pigment capsule, Medium Brown #03","brand":"BrowXenna®","category":"Tints","rrp":19.0,"prices":{"10":17.1,"20":15.2,"30":13.3,"40":11.4,"45":10.45,"50":9.5},"contents":[]},{"sku":"402004grt","name":"BrowXenna® Tint Kit · pigment capsule, Auburn #04","brand":"BrowXenna®","category":"Tints","rrp":19.0,"prices":{"10":17.1,"20":15.2,"30":13.3,"40":11.4,"45":10.45,"50":9.5},"contents":[]},{"sku":"402005grt","name":"BrowXenna® Tint Kit · pigment capsule, Copper #05","brand":"BrowXenna®","category":"Tints","rrp":19.0,"prices":{"10":17.1,"20":15.2,"30":13.3,"40":11.4,"45":10.45,"50":9.5},"contents":[]},{"sku":"402006grt","name":"BrowXenna® Tint Kit · pigment capsule, Blush blonde #06","brand":"BrowXenna®","category":"Tints","rrp":19.0,"prices":{"10":17.1,"20":15.2,"30":13.3,"40":11.4,"45":10.45,"50":9.5},"contents":[]},{"sku":"400110grt","name":"BrowXenna® Perfect Bleach Сream set","brand":"BrowXenna®","category":"Bleaching","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":["Perfect Bleach cream · 15 ml","Oxygen J₂ Developer 2.7% · 30 ml"]},{"sku":"400100","name":"BrowXenna® Perfect Bleach set","brand":"BrowXenna®","category":"Bleaching","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":["Perfect Bleach powder · 20 g","Oxygen J₂ Developer 2.7% · 30 ml","Measuring spoon"]},{"sku":"400300grt","name":"BrowXenna® Bleaching Powder Pink, 15 g","brand":"BrowXenna®","category":"Bleaching","rrp":15.0,"prices":{"10":13.5,"20":12.0,"30":10.5,"40":9.0,"45":8.25,"50":7.5},"contents":[]},{"sku":"400010","name":"BrowXenna® Perfect Bleach bleaching powder, 15 g","brand":"BrowXenna®","category":"Bleaching","rrp":12.0,"prices":{"10":10.8,"20":9.6,"30":8.4,"40":7.2,"45":6.6,"50":6.0},"contents":[]},{"sku":"202000","name":"BrowXenna® LamiPlex Express treatment Kit","brand":"BrowXenna®","category":"Lamination","rrp":52.0,"prices":{"10":46.8,"20":41.6,"30":36.4,"40":31.2,"45":28.6,"50":26.0},"contents":["Step 1 Lift","Step 2 Fix","P Plex Recovery"]},{"sku":"202005","name":"BrowXenna® Protector Brow Guard, 15 ml","brand":"BrowXenna®","category":"Lamination","rrp":12.1,"prices":{"10":10.89,"20":9.68,"30":8.47,"40":7.26,"45":6.66,"50":6.05},"contents":[]},{"sku":"202003","name":"BrowXenna® MonoStep Lamination, 10 ml","brand":"BrowXenna®","category":"Lamination","rrp":24.9,"prices":{"10":22.41,"20":19.92,"30":17.43,"40":14.94,"45":13.7,"50":12.45},"contents":[]},{"sku":"202105grt","name":"BrowXenna® Lami Brow Kit, Mono Step&Protector","brand":"BrowXenna®","category":"Lamination","rrp":44.0,"prices":{"10":39.6,"20":35.2,"30":30.8,"40":26.4,"45":24.2,"50":22.0},"contents":["MonoStep Lamination","Protector Brow Guard"]},{"sku":"202006grt","name":"BrowXenna® MonoStep Lami Lift","brand":"BrowXenna®","category":"Lamination","rrp":44.0,"prices":{"10":39.6,"20":35.2,"30":30.8,"40":26.4,"45":24.2,"50":22.0},"contents":[]},{"sku":"202205","name":"BrowXenna® Plex Bond Recovery, 10 ml","brand":"BrowXenna®","category":"Lamination","rrp":19.9,"prices":{"10":17.91,"20":15.92,"30":13.93,"40":11.94,"45":10.95,"50":9.95},"contents":[]},{"sku":"202004grt","name":"BrowXenna® Fix-X Lami Powder Glue, 3 ml","brand":"BrowXenna®","category":"Lamination","rrp":25.0,"prices":{"10":22.5,"20":20.0,"30":17.5,"40":15.0,"45":13.75,"50":12.5},"contents":[]},{"sku":"300001","name":"BrowXenna® Pre-waxing Lotion, 100 ml","brand":"BrowXenna®","category":"Waxing","rrp":7.38,"prices":{"10":6.64,"20":5.9,"30":5.17,"40":4.43,"45":4.06,"50":3.69},"contents":[]},{"sku":"300002","name":"BrowXenna® Pre-waxing Oil, 100 ml","brand":"BrowXenna®","category":"Waxing","rrp":12.0,"prices":{"10":10.8,"20":9.6,"30":8.4,"40":7.2,"45":6.6,"50":6.0},"contents":[]},{"sku":"300003","name":"BrowXenna® Post-waxing Oil, 100 ml","brand":"BrowXenna®","category":"Waxing","rrp":12.0,"prices":{"10":10.8,"20":9.6,"30":8.4,"40":7.2,"45":6.6,"50":6.0},"contents":[]},{"sku":"300004","name":"BrowXenna® Post-Wax Solvent, 100 ml","brand":"BrowXenna®","category":"Waxing","rrp":12.38,"prices":{"10":11.14,"20":9.9,"30":8.67,"40":7.43,"45":6.81,"50":6.19},"contents":[]},{"sku":"300005","name":"BrowXenna® Brow Waxing System Brow wax, 60 g","brand":"BrowXenna®","category":"Waxing","rrp":5.6,"prices":{"10":5.04,"20":4.48,"30":3.92,"40":3.36,"45":3.08,"50":2.8},"contents":[]},{"sku":"300006","name":"BrowXenna® Talcum powder for sensitive skin, 50 ml","brand":"BrowXenna®","category":"Waxing","rrp":3.63,"prices":{"10":3.27,"20":2.9,"30":2.54,"40":2.18,"45":2.0,"50":1.82},"contents":[]},{"sku":"300009","name":"BrowXenna® Wooden applicators, 100 pcs pack","brand":"BrowXenna®","category":"Waxing","rrp":8.75,"prices":{"10":7.88,"20":7.0,"30":6.13,"40":5.25,"45":4.81,"50":4.38},"contents":[]},{"sku":"600022","name":"BrowXenna® Brow Sculpting and Shaping Pro Shape Brow Wax, 10 g","brand":"BrowXenna®","category":"Makeup & styling","rrp":11.3,"prices":{"10":10.17,"20":9.04,"30":7.91,"40":6.78,"45":6.22,"50":5.65},"contents":[]},{"sku":"600018","name":"BrowXenna® Ice Frost Brow Gel, 8 ml","brand":"BrowXenna®","category":"Makeup & styling","rrp":17.5,"prices":{"10":15.75,"20":14.0,"30":12.25,"40":10.5,"45":9.63,"50":8.75},"contents":[]},{"sku":"600023","name":"BrowXenna HydraFix Brow gel, 6 ml","brand":"BrowXenna®","category":"Makeup & styling","rrp":14.2,"prices":{"10":12.78,"20":11.36,"30":9.94,"40":8.52,"45":7.81,"50":7.1},"contents":[]},{"sku":"600017","name":"BrowXenna® Brow Sculpt Stick Wax, 5 ml","brand":"BrowXenna®","category":"Makeup & styling","rrp":19.9,"prices":{"10":17.91,"20":15.92,"30":13.93,"40":11.94,"45":10.95,"50":9.95},"contents":[]},{"sku":"901004","name":"BrowXenna® Self-Sharpening Eyebrow Pencil #01 Ebony, 1 pcs","brand":"BrowXenna®","category":"Makeup & styling","rrp":8.9,"prices":{"10":8.01,"20":7.12,"30":6.23,"40":5.34,"45":4.9,"50":4.45},"contents":[]},{"sku":"901005","name":"BrowXenna® Self-Sharpening Eyebrow Pencil #02 Dark Brown, 1 pcs","brand":"BrowXenna®","category":"Makeup & styling","rrp":8.9,"prices":{"10":8.01,"20":7.12,"30":6.23,"40":5.34,"45":4.9,"50":4.45},"contents":[]},{"sku":"901006","name":"BrowXenna® Self-Sharpening Eyebrow Pencil #03 Ash Brown, 1 pcs","brand":"BrowXenna®","category":"Makeup & styling","rrp":8.9,"prices":{"10":8.01,"20":7.12,"30":6.23,"40":5.34,"45":4.9,"50":4.45},"contents":[]},{"sku":"503001","name":"BrowXenna® Brow Scrub, 50 g","brand":"BrowXenna®","category":"Brow care","rrp":7.8,"prices":{"10":7.02,"20":6.24,"30":5.46,"40":4.68,"45":4.29,"50":3.9},"contents":[]},{"sku":"503002","name":"BrowXenna® Enzyme Scrub, 50g","brand":"BrowXenna®","category":"Brow care","rrp":7.8,"prices":{"10":7.02,"20":6.24,"30":5.46,"40":4.68,"45":4.29,"50":3.9},"contents":[]},{"sku":"600003","name":"BrowXenna® Green mask for eyebrows, 15 ml","brand":"BrowXenna®","category":"Brow care","rrp":15.0,"prices":{"10":13.5,"20":12.0,"30":10.5,"40":9.0,"45":8.25,"50":7.5},"contents":[]},{"sku":"502012en","name":"BrowXenna® Oil for eyelash and eyebrow growth, 10 ml","brand":"BrowXenna®","category":"Brow care","rrp":15.0,"prices":{"10":13.5,"20":12.0,"30":10.5,"40":9.0,"45":8.25,"50":7.5},"contents":[]},{"sku":"502014","name":"BrowXenna® Botex-X for eyebrows and eyelashes, 10 ml","brand":"BrowXenna®","category":"Brow care","rrp":15.0,"prices":{"10":13.5,"20":12.0,"30":10.5,"40":9.0,"45":8.25,"50":7.5},"contents":[]},{"sku":"600060grt","name":"BrowXenna® Peptide Serum for Eyebrows and Eyelashes, 6 ml","brand":"BrowXenna®","category":"Brow care","rrp":31.0,"prices":{"10":27.9,"20":24.8,"30":21.7,"40":18.6,"45":17.05,"50":15.5},"contents":[]},{"sku":"502140grt","name":"BrowXenna® Botеx-X for eyebrows and eyelashes, 7 ml","brand":"BrowXenna®","category":"Brow care","rrp":12.0,"prices":{"10":10.8,"20":9.6,"30":8.4,"40":7.2,"45":6.6,"50":6.0},"contents":[]},{"sku":"600006","name":"BrowXenna® Botex-X сoncentrate for eyebrows and eyelashes with ceramides, 5 g","brand":"BrowXenna®","category":"Brow care","rrp":28.0,"prices":{"10":25.2,"20":22.4,"30":19.6,"40":16.8,"45":15.4,"50":14.0},"contents":[]},{"sku":"502016","name":"BrowXenna® Usma oil for eyebrows and eyelashes, 5 ml","brand":"BrowXenna®","category":"Brow care","rrp":10.0,"prices":{"10":9.0,"20":8.0,"30":7.0,"40":6.0,"45":5.5,"50":5.0},"contents":[]},{"sku":"510120grt","name":"BrowXenna® Clear Herbal Care Brow Henna, 1 ml","brand":"BrowXenna®","category":"Brow care","rrp":11.9,"prices":{"10":10.71,"20":9.52,"30":8.33,"40":7.14,"45":6.55,"50":5.95},"contents":[]},{"sku":"241002","name":"BrowXenna® Eyebrow tweezers Expert wide slant 4/13, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":21.0,"prices":{"10":18.9,"20":16.8,"30":14.7,"40":12.6,"45":11.55,"50":10.5},"contents":[]},{"sku":"241004","name":"BrowXenna® Eyebrow tweezers Expert petite 2/6, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":21.0,"prices":{"10":18.9,"20":16.8,"30":14.7,"40":12.6,"45":11.55,"50":10.5},"contents":[]},{"sku":"241003","name":"BrowXenna® Eyebrow tweezers Expert point red 0/11, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":21.0,"prices":{"10":18.9,"20":16.8,"30":14.7,"40":12.6,"45":11.55,"50":10.5},"contents":[]},{"sku":"220000","name":"BrowXenna® Threading thread, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":10.0,"prices":{"10":9.0,"20":8.0,"30":7.0,"40":6.0,"45":5.5,"50":5.0},"contents":[]},{"sku":"216017","name":"BrowXenna® Eyebrow scissors silver, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":23.0,"prices":{"10":20.7,"20":18.4,"30":16.1,"40":13.8,"45":12.65,"50":11.5},"contents":[]},{"sku":"214300","name":"BrowXenna®Eyebrow Tweezers beveled pointed, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":11.99,"prices":{"10":10.79,"20":9.59,"30":8.39,"40":7.19,"45":6.59,"50":6.0},"contents":[]},{"sku":"214301","name":"BrowXenna®Eyebrow Tweezers beveled, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":11.99,"prices":{"10":10.79,"20":9.59,"30":8.39,"40":7.19,"45":6.59,"50":6.0},"contents":[]},{"sku":"314069","name":"BrowXenna® OXYGEN J₂ glass cup for Tint mixing, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":14.0,"prices":{"10":12.6,"20":11.2,"30":9.8,"40":8.4,"45":7.7,"50":7.0},"contents":[]},{"sku":"100201","name":"BrowXenna® Balm for Protection and Shape Preservaion of Brushes, 17 g","brand":"BrowXenna®","category":"Tools & accessories","rrp":19.9,"prices":{"10":17.91,"20":15.92,"30":13.93,"40":11.94,"45":10.95,"50":9.95},"contents":[]},{"sku":"100013","name":"BrowXenna® Eyebrow brush #9 \"Saber\" with a Beveled Tip and Rounded Edge, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":17.9,"prices":{"10":16.11,"20":14.32,"30":12.53,"40":10.74,"45":9.85,"50":8.95},"contents":[]},{"sku":"100014","name":"BrowXenna® Ultrafine Eyebrow Brush #10 Strand-by-strand for Accurate Tinting, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":15.6,"prices":{"10":14.04,"20":12.48,"30":10.92,"40":9.36,"45":8.58,"50":7.8},"contents":[]},{"sku":"100015","name":"BrowXenna® Eyebrow Brush #11 Stroke for Voluminous Shading of Hairs, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":13.9,"prices":{"10":12.51,"20":11.12,"30":9.73,"40":8.34,"45":7.65,"50":6.95},"contents":[]},{"sku":"100002","name":"BrowXenna® Brush №2 superfine, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":14.0,"prices":{"10":12.6,"20":11.2,"30":9.8,"40":8.4,"45":7.7,"50":7.0},"contents":[]},{"sku":"100003","name":"BrowXenna® Brush №3 for tapping, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":14.0,"prices":{"10":12.6,"20":11.2,"30":9.8,"40":8.4,"45":7.7,"50":7.0},"contents":[]},{"sku":"102005","name":"BrowXenna® Brush №5 Synthetic beveled superfine, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":12.0,"prices":{"10":10.8,"20":9.6,"30":8.4,"40":7.2,"45":6.6,"50":6.0},"contents":[]},{"sku":"102007","name":"BrowXenna® Brush №7 Synthetic straight, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":12.0,"prices":{"10":10.8,"20":9.6,"30":8.4,"40":7.2,"45":6.6,"50":6.0},"contents":[]},{"sku":"100010","name":"BrowXenna® Set of brushes №6 (beveled), 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":10.0,"prices":{"10":9.0,"20":8.0,"30":7.0,"40":6.0,"45":5.5,"50":5.0},"contents":[]},{"sku":"100011","name":"BrowXenna® Set of brushes №8 (beveled), 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":10.0,"prices":{"10":9.0,"20":8.0,"30":7.0,"40":6.0,"45":5.5,"50":5.0},"contents":[]},{"sku":"114043bx","name":"BrowXenna® cosmetic razor blade, 1 pcs","brand":"BrowXenna®","category":"Tools & accessories","rrp":3.0,"prices":{"10":2.7,"20":2.4,"30":2.1,"40":1.8,"45":1.65,"50":1.5},"contents":[]},{"sku":"600100","name":"LenaLevi® Powder Tint set for brows","brand":"Lena Levi®","category":"Tints","rrp":24.0,"prices":{"10":21.6,"20":19.2,"30":16.8,"40":14.4,"45":13.2,"50":12.0},"contents":["Lena Levi Powder Tint","Lena Levi Gel Activator"]},{"sku":"600113","name":"LenaLevi® Gel activator, 50 ml","brand":"Lena Levi®","category":"Tints","rrp":15.0,"prices":{"10":13.5,"20":12.0,"30":10.5,"40":9.0,"45":8.25,"50":7.5},"contents":[]},{"sku":"600400grt","name":"LenaLevi® Enzyme Powder, 1 pcs","brand":"Lena Levi®","category":"Brow care","rrp":15.0,"prices":{"10":13.5,"20":12.0,"30":10.5,"40":9.0,"45":8.25,"50":7.5},"contents":[]},{"sku":"600011","name":"LenaLevi® Spray Cleanser 3-in-1, 50 ml","brand":"Lena Levi®","category":"Brow care","rrp":8.0,"prices":{"10":7.2,"20":6.4,"30":5.6,"40":4.8,"45":4.4,"50":4.0},"contents":[]},{"sku":"600054grt","name":"LenaLevi® Hyaluronic serum foam with mucin, 40 ml","brand":"Lena Levi®","category":"Brow care","rrp":17.0,"prices":{"10":15.3,"20":13.6,"30":11.9,"40":10.2,"45":9.35,"50":8.5},"contents":[]},{"sku":"600010","name":"LenaLevi® Intensive care 7-in-1, 50 ml","brand":"Lena Levi®","category":"Brow care","rrp":9.0,"prices":{"10":8.1,"20":7.2,"30":6.3,"40":5.4,"45":4.95,"50":4.5},"contents":[]},{"sku":"101001","name":"Lena Levi® Brush №1 beveled superfine, 1 pcs","brand":"Lena Levi®","category":"Tools & accessories","rrp":14.0,"prices":{"10":12.6,"20":11.2,"30":9.8,"40":8.4,"45":7.7,"50":7.0},"contents":[]},{"sku":"101002","name":"Lena Levi® Brush №2 beveled, 1 pcs","brand":"Lena Levi®","category":"Tools & accessories","rrp":14.0,"prices":{"10":12.6,"20":11.2,"30":9.8,"40":8.4,"45":7.7,"50":7.0},"contents":[]},{"sku":"101003","name":"Lena Levi® Brush №3 beveled superfine, 1 pcs","brand":"Lena Levi®","category":"Tools & accessories","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"101009","name":"Lena Levi® Brush №9 oval, 1 pcs","brand":"Lena Levi®","category":"Tools & accessories","rrp":14.0,"prices":{"10":12.6,"20":11.2,"30":9.8,"40":8.4,"45":7.7,"50":7.0},"contents":[]},{"sku":"101010","name":"Lena Levi® Brush №10 superfine oval, 1 pcs","brand":"Lena Levi®","category":"Tools & accessories","rrp":16.0,"prices":{"10":14.4,"20":12.8,"30":11.2,"40":9.6,"45":8.8,"50":8.0},"contents":[]},{"sku":"101013","name":"Lena Levi® Brush №13 superfine, 1 pcs","brand":"Lena Levi®","category":"Tools & accessories","rrp":14.0,"prices":{"10":12.6,"20":11.2,"30":9.8,"40":8.4,"45":7.7,"50":7.0},"contents":[]},{"sku":"101015","name":"Lena Levi® Brush №15 natural, 1 pcs","brand":"Lena Levi®","category":"Tools & accessories","rrp":14.0,"prices":{"10":12.6,"20":11.2,"30":9.8,"40":8.4,"45":7.7,"50":7.0},"contents":[]},{"sku":"400013","name":"Levian Eyebrows and eyelashes Tint, Black, 15 ml","brand":"Levian","category":"Tints","rrp":9.0,"prices":{"10":8.1,"20":7.2,"30":6.3,"40":5.4,"45":4.95,"50":4.5},"contents":[]},{"sku":"400014","name":"Levian Eyebrows and eyelashes Tint, Brown, 15 ml","brand":"Levian","category":"Tints","rrp":9.0,"prices":{"10":8.1,"20":7.2,"30":6.3,"40":5.4,"45":4.95,"50":4.5},"contents":[]},{"sku":"400015","name":"Levian Eyebrows and eyelashes Tint, Light brown, 15 ml","brand":"Levian","category":"Tints","rrp":9.0,"prices":{"10":8.1,"20":7.2,"30":6.3,"40":5.4,"45":4.95,"50":4.5},"contents":[]},{"sku":"400016","name":"Levian Eyebrows and eyelashes Tint, Soft brown, 15 ml","brand":"Levian","category":"Tints","rrp":9.0,"prices":{"10":8.1,"20":7.2,"30":6.3,"40":5.4,"45":4.95,"50":4.5},"contents":[]},{"sku":"400017","name":"Levian Cream-oxidant, 3%, 30 ml","brand":"Levian","category":"Tints","rrp":5.9,"prices":{"10":5.31,"20":4.72,"30":4.13,"40":3.54,"45":3.25,"50":2.95},"contents":[]}],"presets":[{"id":"explore","name":"Explore","note":"Focused opening range · low complexity","items":{"400001":1,"400004":1,"400005grt":2,"400008mini":2,"202003":3,"401102":3,"401104":3,"500102en":3,"500104en":3,"501101grt":3,"501102grt":3,"501103grt":3,"501104grt":3,"501205grt":2,"502008en":3,"502012en":4,"502014":3}},{"id":"working","name":"Working","note":"Core shelf · wider color choice","items":{"400001":3,"400004":3,"400003":2,"400005grt":8,"400008mini":2,"202003":5,"401101":3,"401102":4,"401103":3,"401104":4,"500101en":5,"500102en":5,"500103en":5,"500104en":5,"500105en":3,"501101grt":3,"501102grt":4,"501103grt":3,"501104grt":4,"501105grt":2,"501106grt":2,"501107grt":2,"501108grt":2,"501110grt":2,"501201grt":2,"501202grt":2,"501205grt":3,"502008en":4,"502012en":5,"502014":5}},{"id":"recommended","name":"Recommended","note":"Complete professional color bar","items":{"400001":4,"400004":4,"400003":3,"400002":2,"400000":1,"400005grt":14,"400008mini":2,"202003":7,"401101":8,"401102":8,"401103":8,"401104":8,"500101en":8,"500102en":8,"500103en":8,"500104en":8,"500105en":8,"501101grt":5,"501102grt":7,"501103grt":5,"501104grt":5,"501105grt":5,"501106grt":5,"501107grt":4,"501108grt":4,"501110grt":3,"501201grt":4,"501202grt":4,"501203grt":4,"502008en":5,"502012en":6,"502014":7}}],"tiers":[{"min":700,"max":999,"discount":10},{"min":1000,"max":2499,"discount":20},{"min":2500,"max":3999,"discount":30},{"min":4000,"max":5999,"discount":40},{"min":6000,"max":7999,"discount":45},{"min":8000,"max":null,"discount":50}],"counts":{"BrowXenna®":147,"Lena Levi®":13,"Levian":5}};
+    const products=DATA.products, tiers=DATA.tiers, presets=DATA.presets;
+    const state={brand:"All",category:"All",query:"",qty:JSON.parse(localStorage.getItem("grt-wholesale-order")||"{}")};
+    const $=id=>document.getElementById(id);
+    const usd=n=>`$${new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n)}`;
+
+    function discountFor(rrp){
+      let hit={discount:0,min:0,max:699};
+      for(const tier of tiers){
+        if(rrp>=tier.min) hit=tier;
+      }
+      return hit;
+    }
+    function unitPrice(product,tier){return tier.discount?product.prices[tier.discount]:product.rrp}
+    function totals(){
+      const rrp=products.reduce((sum,p)=>sum+(state.qty[p.sku]||0)*p.rrp,0);
+      const tier=discountFor(rrp);
+      const total=products.reduce((sum,p)=>sum+(state.qty[p.sku]||0)*unitPrice(p,tier),0);
+      return {rrp,tier,total};
+    }
+    function save(){localStorage.setItem("grt-wholesale-order",JSON.stringify(state.qty))}
+    function showToast(text){$("toast").textContent=text;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1600)}
+    function setQty(sku,value){const next=Math.max(0,Math.floor(Number(value)||0));if(next)state.qty[sku]=next;else delete state.qty[sku];save();render()}
+    function addPreset(preset){for(const [sku,qty] of Object.entries(preset.items))state.qty[sku]=(state.qty[sku]||0)+qty;save();render();showToast(`${preset.name} basket added`)}
+
+    function renderPresets(){
+      $("presets").replaceChildren(...presets.map((preset,index)=>{
+        const rrp=Object.entries(preset.items).reduce((sum,[sku,qty])=>sum+(products.find(p=>p.sku===sku)?.rrp||0)*qty,0);
+        const tier=discountFor(rrp), total=Object.entries(preset.items).reduce((sum,[sku,qty])=>{const p=products.find(product=>product.sku===sku);return sum+(p?unitPrice(p,tier)*qty:0)},0);
+        const units=Object.values(preset.items).reduce((sum,qty)=>sum+qty,0);
+        const contentRows=Object.entries(preset.items).map(([sku,qty])=>{const p=products.find(product=>product.sku===sku);return p?`<div class="preset-item"><b>${qty}×</b><span>${p.name}<br><small>SKU ${p.sku}</small></span></div>`:""}).join("");
+        const card=document.createElement("article");card.className="preset";
+        card.innerHTML=`<span class="preset-number">0${index+1}</span><h3>${preset.name}</h3><p>${preset.note}</p><details class="preset-contents"><summary>View contents · ${Object.keys(preset.items).length} SKUs · ${units} units</summary><div class="preset-list">${contentRows}</div></details><div class="preset-bottom"><div class="preset-total"><span>${Object.keys(preset.items).length} SKUs · ${tier.discount}% tier</span><strong>${usd(total)}</strong></div></div>`;
+        const button=document.createElement("button");button.type="button";button.className="add-preset";button.textContent="Add basket";button.addEventListener("click",()=>addPreset(preset));card.querySelector(".preset-bottom").append(button);return card;
+      }))
+    }
+    function renderTiers(){
+      const active=totals().tier.discount;
+      $("tiers").replaceChildren(...tiers.map(tier=>{
+        const node=document.createElement("div");node.className=`tier${tier.discount===active?" active":""}`;
+        node.innerHTML=`<span>Invoice value</span><strong>${tier.discount}%</strong><b>$${tier.min.toLocaleString()}${tier.max?`–${tier.max.toLocaleString()}`:"+"}</b>`;return node;
+      }))
+    }
+    function renderFilters(){
+      const brands=["All",...new Set(products.map(p=>p.brand))];
+      $("brandTabs").replaceChildren(...brands.map(brand=>{
+        const b=document.createElement("button");b.type="button";b.className=`brand-tab${state.brand===brand?" active":""}`;b.textContent=brand;
+        b.addEventListener("click",()=>{state.brand=brand;state.category="All";render()});return b;
+      }));
+      const scoped=state.brand==="All"?products:products.filter(p=>p.brand===state.brand);
+      const categories=["All",...new Set(scoped.map(p=>p.category))];
+      $("categoryMap").replaceChildren(...categories.map(category=>{
+        const b=document.createElement("button");b.type="button";b.className=`category-chip${state.category===category?" active":""}`;b.textContent=category;
+        b.addEventListener("click",()=>{state.category=category;renderProducts()});return b;
+      }))
+    }
+    function visibleProducts(){
+      const q=state.query.toLowerCase().trim();
+      return products.filter(p=>(state.brand==="All"||p.brand===state.brand)&&(state.category==="All"||p.category===state.category)&&(!q||`${p.name} ${p.sku} ${p.brand} ${p.category} ${(p.contents||[]).join(" ")}`.toLowerCase().includes(q)))
+    }
+    function renderProducts(){
+      const visible=visibleProducts(), wrap=$("products"), tier=totals().tier;
+      if(!visible.length){wrap.innerHTML='<div class="empty">No products found. Try another name, shade or SKU.</div>';return}
+      const grouped=new Map();
+      for(const p of visible){const key=`${p.brand} · ${p.category}`;if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(p)}
+      wrap.replaceChildren(...[...grouped].map(([label,rows])=>{
+        const section=document.createElement("section");section.className="category-section";
+        section.innerHTML=`<div class="category-title"><h3>${label}</h3><span>${rows.length} items</span></div>`;
+        for(const p of rows){
+          const qty=state.qty[p.sku]||0, unit=unitPrice(p,tier);
+          const row=document.createElement("div");row.className="product-row";
+          const contents=p.contents?.length?`<details class="kit-details"><summary>View set contents · ${p.contents.length} lines</summary><ul>${p.contents.map(item=>`<li>${item}</li>`).join("")}</ul></details>`:"";
+          row.innerHTML=`<div class="product-name">${p.name}<small>SKU ${p.sku}</small>${contents}</div><div class="rrp"><span>RRP</span><b>${usd(p.rrp)}</b></div><div class="unit"><span>Unit · ${tier.discount}%</span><b>${usd(unit)}</b></div><div class="line"><span>Line total</span><b>${usd(unit*qty)}</b></div>`;
+          const control=document.createElement("div");control.className="qty";
+          const minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.addEventListener("click",()=>setQty(p.sku,qty-1));
+          const input=document.createElement("input");input.type="number";input.min="0";input.step="1";input.value=qty;input.setAttribute("aria-label",`Quantity for ${p.name}`);input.addEventListener("change",e=>setQty(p.sku,e.target.value));
+          const plus=document.createElement("button");plus.type="button";plus.textContent="+";plus.addEventListener("click",()=>setQty(p.sku,qty+1));
+          control.append(minus,input,plus);row.append(control);section.append(row);
+        } return section;
+      }))
+    }
+    function renderSummary(){
+      const {rrp,tier,total}=totals(), selected=Object.values(state.qty).reduce((a,b)=>a+b,0);
+      $("itemCount").textContent=selected?`${selected} units selected`:"No products selected";
+      $("rrpTotal").textContent=usd(rrp);$("discount").textContent=`${tier.discount}%`;$("orderTotal").textContent=usd(total);
+      const next=tiers.find(t=>t.discount>tier.discount);
+      if(!next){$("progress").style.width="100%";$("nextTier").textContent="Top standard tier reached.";return}
+      const targetRrp=next.min, remaining=Math.max(0,targetRrp-rrp);
+      $("progress").style.width=`${Math.min(100,rrp/targetRrp*100)}%`;
+      $("nextTier").textContent=`Add ${usd(remaining)} RRP value to reach the ${next.discount}% tier.`;
+    }
+    function render(){renderFilters();renderProducts();renderTiers();renderSummary()}
+    async function copyOrder(){
+      const chosen=products.filter(p=>state.qty[p.sku]);
+      if(!chosen.length)return showToast("Order is empty");
+      const {tier,total}=totals();
+      const lines=["GRT Wholesale Order",...chosen.map(p=>`${state.qty[p.sku]} × ${p.name} · SKU ${p.sku}`),`Discount: ${tier.discount}%`,`Order total: ${usd(total)}`];
+      await navigator.clipboard.writeText(lines.join("\n"));showToast("Order copied")
+    }
+    $("search").addEventListener("input",e=>{state.query=e.target.value;renderProducts()});
+    $("copyOrder").addEventListener("click",copyOrder);
+    $("clearOrder").addEventListener("click",()=>{state.qty={};save();render();showToast("Order cleared")});
+    renderPresets();render();
+  </script>
+</body>
+</html>
